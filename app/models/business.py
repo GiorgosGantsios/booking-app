@@ -1,0 +1,15 @@
+from sqlalchemy import Column, Integer, String
+from sqlalchemy.orm import relationship
+
+from db.database import Base
+
+class Business(Base):
+    __tablename__ = "businesses"
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    business_name = Column(String, unique=True, index=True)
+    business_email = Column(String, unique=True, index=True)
+    description = Column(String)
+    location = Column(String)
+
+    owner = relationship("User", back_populates="businesses")
