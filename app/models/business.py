@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
 
 from db.database import Base
@@ -13,3 +13,4 @@ class Business(Base):
     location = Column(String)
 
     owner = relationship("User", back_populates="businesses")
+    offerings = relationship("Offering", back_populates="business")

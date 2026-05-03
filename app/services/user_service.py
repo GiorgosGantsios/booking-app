@@ -1,8 +1,9 @@
 from dependencies import get_db
-from sqlalchemy.orm import Session, or_
+from sqlalchemy import or_
+from sqlalchemy.orm import Session
 from models.user import User
 from schemas.user import UserCreate, UserResponse
-from core.security import CryptContext
+from core.security import CryptContext, create_access_token
 from fastapi import Depends, HTTPException
 
 pwd_cxt = CryptContext(schemes=["bcrypt"], deprecated="auto")
@@ -48,11 +49,11 @@ def update_user(user: UserCreate, id: int, db: Session)->UserResponse:
             "password":found_user.password_hash, #because of this
             "is_customer":found_user.is_customer}
 
-def find_user(username: str) -> UserResponse:
+def find_user(username: str, db: Session = Depends(get_db)) -> UserResponse:
     user = db.query(User).filter(
         or_(
-            User.username == identifier,
-            User.email == identifier
+            User.username == username,
+            User.email == username
         )
     ).first()
 
@@ -60,3 +61,23 @@ def find_user(username: str) -> UserResponse:
         raise HTTPException(status_code=404, detail="User not found")
 
     return user
+
+def register_user(db: Session, user: UserCreate):
+    user_find = db.query(User).filter(
+        or_(
+            User.username == user.username,
+            User.email == user.email
+        )
+    ).first()
+    if user_find:
+        raise HTTPException(status_code=400, detail="User with this username or email already exists")
+    return create_user(db, user)
+
+def login_user(db: Session, username: str, password: str):
+    user = find_user(username, db)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    if not pwd_cxt.verify(password, user.password_hash):
+        raise HTTPException(status_code=400, detail="Incorrect password")
+    access_token = create_access_token(data={"sub": user.username})
+    return {"access_token": access_token, "token_type": "bearer"}
