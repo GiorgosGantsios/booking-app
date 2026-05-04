@@ -11,11 +11,9 @@ def create_slot_service(db: Session, slot, current_user):
     if not offering:
         raise HTTPException(404, "Offering not found")
 
-    # 🔐 check ownership via business
     if offering.business.user_id != current_user.id:
         raise HTTPException(403, "Not authorized")
 
-    # ❗ prevent overlapping slots (basic version)
     existing_slot = db.query(Slot).filter(
         Slot.offering_id == slot.offering_id,
         Slot.start_time == slot.start_time

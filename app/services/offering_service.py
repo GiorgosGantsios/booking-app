@@ -12,6 +12,18 @@ from models.offering import Offering
 
 from requests import Session
 
+def serialize_offering(offering: Offering):
+    return {
+        "id": offering.id,
+        "business_id": offering.business_id,
+        "name": offering.name,
+        "duration": offering.duration,
+        "price": offering.price,
+        "available_days": offering.available_days.split(",") if offering.available_days else [],
+        "start_time": offering.start_time,
+        "end_time": offering.end_time,
+    }
+
 def generate_slots(offering: Offering, db: Session):
     if not offering.duration or offering.duration <= 0:
         return
@@ -91,29 +103,65 @@ def create_offering_service(db: Session, offering, current_user):
 def get_offerings_by_business(db: Session, business_id: int):
     return db.query(Offering).filter(Offering.business_id == business_id).all()
 
-def update_offering_service(db: Session, id: int, offering, current_user):
-
+def update_offering_service(db: Session, id: int, offering_update, current_user):
     db_offering = db.get(Offering, id)
 
     if not db_offering:
         raise HTTPException(404, "Offering not found")
 
-    if db_offering.business.user_id != current_user.id:
+    # ownership check
+    if not db_offering.business or db_offering.business.user_id != current_user.id:
         raise HTTPException(403, "Not authorized")
 
-    data = offering.model_dump(exclude_unset=True)
+    update_data = offering_update.model_dump(exclude_unset=True)
 
-    # handle available_days properly
-    if "available_days" in data:
-        data["available_days"] = ",".join(data["available_days"])
+    regenerate_slots = False
 
-    for field, value in data.items():
-        setattr(db_offering, field, value)
+    # 🔥 Handle available_days (LIST -> STRING)
+    if "available_days" in update_data:
+        db_offering.available_days = ",".join(update_data["available_days"])
+        regenerate_slots = True
+
+    # 🔥 Handle start_time
+    if "start_time" in update_data:
+        new_start = update_data["start_time"].replace(second=0, microsecond=0)
+        if db_offering.start_time != new_start:
+            db_offering.start_time = new_start
+            regenerate_slots = True
+
+    # 🔥 Handle end_time
+    if "end_time" in update_data:
+        new_end = update_data["end_time"].replace(second=0, microsecond=0)
+        if db_offering.end_time != new_end:
+            db_offering.end_time = new_end
+            regenerate_slots = True
+
+    # 🔥 Handle duration
+    if "duration" in update_data:
+        if db_offering.duration != update_data["duration"]:
+            db_offering.duration = update_data["duration"]
+            regenerate_slots = True
+
+    # 🔥 Handle simple fields
+    if "name" in update_data:
+        db_offering.name = update_data["name"]
+
+    if "price" in update_data:
+        db_offering.price = update_data["price"]
 
     db.commit()
     db.refresh(db_offering)
 
-    return db_offering
+    # 🔥 VERY IMPORTANT: reset slots if schedule changed
+    if regenerate_slots:
+        # delete old slots
+        db.query(Slot).filter(Slot.offering_id == db_offering.id).delete()
+        db.commit()
+
+        # regenerate new ones
+        generate_slots(db_offering, db)
+
+    return serialize_offering(db_offering)
 
 def delete_offering_service(db: Session, id: int, current_user):
 
@@ -137,4 +185,4 @@ def get_offering_by_id(db: Session, id: int):
     if not db_offering:
         raise HTTPException(404, "Offering not found")
 
-    return db_offering
+    return serialize_offering(db_offering)
