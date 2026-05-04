@@ -2,7 +2,7 @@ from dependencies import get_db
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from models.user import User
-from schemas.user import UserCreate, UserResponse
+from schemas.user import UserCreate, UserResponse, UserUpdate
 from core.security import CryptContext, create_access_token
 from fastapi import Depends, HTTPException
 
@@ -34,14 +34,14 @@ def delete_user(id: int, db: Session)->UserResponse:
     db.commit()
     return found_user
 
-def update_user(user: UserCreate, id: int, db: Session)->UserResponse:
+def update_user(user: UserUpdate, id: int, db: Session)->UserResponse:
     found_user = db.query(User).get(id)
     if not found_user:
         raise HTTPException(status_code=404, detail="User not found")
-    found_user.username = user.username
-    found_user.email = user.email
-    found_user.password_hash = pwd_cxt.hash(user.password)
-    found_user.is_customer = user.is_customer
+
+    for field, value in user.dict(exclude_unset=True).items():
+        setattr(found_user, field, value)
+
     db.commit()
     db.refresh(found_user)
     return {"username": found_user.username,

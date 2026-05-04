@@ -2,7 +2,7 @@ from models.user import User
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from fastapi.security import OAuth2PasswordRequestForm
-from schemas.user import UserCreate, UserResponse
+from schemas.user import UserCreate, UserResponse,UserUpdate
 from services.user_service import create_user, read_user, delete_user, update_user, register_user, login_user
 from dependencies import get_db
 from core.security import get_current_user
@@ -18,7 +18,7 @@ def delete_db_user(id: int = id, db: Session = Depends(get_db)):
     return delete_user(id, db)
 
 @router.put("/", response_model= UserResponse)
-def update_db_user(user: UserCreate, id:int = id, db: Session = Depends(get_db)):
+def update_db_user(user: UserUpdate, id:int = id, db: Session = Depends(get_db)):
     return update_user(user, id, db)
 
 @router.post("/register")

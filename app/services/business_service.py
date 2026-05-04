@@ -3,7 +3,7 @@ from dependencies import get_db
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from models.business import Business
-from schemas.business import BusinessCreate, BusinessResponse
+from schemas.business import BusinessCreate, BusinessResponse, BusinessUpdate
 from services.user_service import find_user
 from fastapi import Depends, HTTPException
 
@@ -54,7 +54,7 @@ def delete_business_service(id: int, db: Session, current_user: User):
     return found_business
 
 def update_business_service(
-    business: BusinessCreate,
+    business: BusinessUpdate,
     id: int,
     db: Session,
     current_user: User

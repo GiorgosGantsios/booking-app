@@ -12,4 +12,4 @@ class User(Base):
     password_hash = Column(String)
     is_customer = Column(Boolean, default=True)
     
-    businesses = relationship("Business", back_populates="owner")
+    businesses = relationship("Business", back_populates="owner", cascade="all, delete-orphan")
