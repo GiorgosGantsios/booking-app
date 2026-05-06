@@ -1,8 +1,8 @@
 from models.user import User
 from core.security import get_current_user
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
-from schemas.business import BusinessCreate, BusinessResponse
+from schemas.business import BusinessCreate, BusinessResponse, BusinessUpdate
 from services.business_service import create_business_service, read_business, delete_business_service, update_business_service
 from dependencies import get_db
 
@@ -26,18 +26,19 @@ def create_business(
 def read_db_business(db: Session = Depends(get_db), id: int=id):
     return read_business(db, id)
 
-@router.delete("/{id}")
+
+@router.delete("/{id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_business(
     id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return delete_business_service(id, db, current_user)
+    delete_business_service(db, id, current_user)
 
 @router.put("/{id}")
 def update_business(
     id: int,
-    business: BusinessCreate,
+    business: BusinessUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):

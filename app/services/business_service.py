@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from models.business import Business
 from schemas.business import BusinessCreate, BusinessResponse, BusinessUpdate
 from services.user_service import find_user
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, status
 
 
 def read_business(db: Session = Depends(get_db), id: int=id)->BusinessResponse:
@@ -36,22 +36,30 @@ def create_business_service(db: Session, business: BusinessCreate, user_id: int)
 
     return db_business
 
-def delete_business_service(id: int, db: Session, current_user: User):
-    found_business = db.query(Business).get(id)
+def delete_business_service(
+    db: Session,
+    id: int,
+    current_user: User
+) -> None:
+
+    found_business = db.get(Business, id)
 
     if not found_business:
-        raise HTTPException(status_code=404, detail="Business not found")
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Business not found"
+        )
 
     if found_business.user_id != current_user.id:
         raise HTTPException(
-            status_code=403,
+            status_code=status.HTTP_403_FORBIDDEN,
             detail="Not authorized to delete this business"
         )
 
     db.delete(found_business)
     db.commit()
 
-    return found_business
+    return None
 
 def update_business_service(
     business: BusinessUpdate,
@@ -70,8 +78,8 @@ def update_business_service(
             status_code=403,
             detail="Not authorized to update this business"
         )
-
-    for field, value in business.dict().items():
+    update_data = business.model_dump(exclude_unset=True)
+    for field, value in update_data.items():
         setattr(found_business, field, value)
 
     db.commit()

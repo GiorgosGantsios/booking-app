@@ -37,13 +37,13 @@ def update_offering(
 ):
     return update_offering_service(db, id, offering, current_user)
 
-@router.delete("/{id}", response_model=OfferingResponse)
+@router.delete("/{id}")
 def delete_offering(
     id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return delete_offering_service(db, id, current_user)
+    delete_offering_service(db, id, current_user)
 
 @router.get("/{id}", response_model=OfferingResponse)
 def get_offering(

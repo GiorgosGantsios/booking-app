@@ -2,15 +2,13 @@ from schemas import offering
 from models.user import User
 from models.business import Business
 from models.offering import Offering
+from models.slot import Slot
 from schemas.offering import OfferingCreate, OfferingUpdate
 from fastapi import HTTPException
+from enum import Enum
 
 from datetime import datetime, timedelta
 from sqlalchemy.orm import Session
-from models.slot import Slot
-from models.offering import Offering
-
-from requests import Session
 
 def serialize_offering(offering: Offering):
     return {
@@ -25,9 +23,6 @@ def serialize_offering(offering: Offering):
     }
 
 def generate_slots(offering: Offering, db: Session):
-    if not offering.duration or offering.duration <= 0:
-        return
-
     days_map = {
         "mon": 0,
         "tue": 1,
@@ -38,7 +33,7 @@ def generate_slots(offering: Offering, db: Session):
         "sun": 6,
     }
 
-    available_days = offering.available_days.split(",")
+    available_days = [d.strip().lower() for d in offering.available_days.split(",")]
 
     today = datetime.utcnow().date()
 
@@ -48,16 +43,15 @@ def generate_slots(offering: Offering, db: Session):
         if day_date.weekday() not in [days_map[d] for d in available_days]:
             continue
 
-        current_time = datetime.combine(day_date, offering.start_time).replace(second=0, microsecond=0)
-        end_boundary = datetime.combine(day_date, offering.end_time).replace(second=0, microsecond=0)
+        current_time = datetime.combine(day_date, offering.start_time)
+        end_boundary = datetime.combine(day_date, offering.end_time)
 
-        # safety guard
-        if current_time >= end_boundary:
-            continue
+        # remove seconds/microseconds
+        current_time = current_time.replace(second=0, microsecond=0)
+        end_boundary = end_boundary.replace(second=0, microsecond=0)
 
         while current_time + timedelta(minutes=offering.duration) <= end_boundary:
-
-            slot_end = (current_time + timedelta(minutes=offering.duration)).replace(second=0, microsecond=0)
+            slot_end = current_time + timedelta(minutes=offering.duration)
 
             slot = Slot(
                 offering_id=offering.id,
@@ -101,7 +95,9 @@ def create_offering_service(db: Session, offering, current_user):
     return db_offering
 
 def get_offerings_by_business(db: Session, business_id: int):
-    return db.query(Offering).filter(Offering.business_id == business_id).all()
+    # return db.query(Offering).filter(Offering.business_id == business_id).all()
+    offerings = db.query(Offering).filter(Offering.business_id == business_id).all()
+    return [serialize_offering(o) for o in offerings]
 
 def update_offering_service(db: Session, id: int, offering_update, current_user):
     db_offering = db.get(Offering, id)
@@ -173,10 +169,10 @@ def delete_offering_service(db: Session, id: int, current_user):
     if db_offering.business.user_id != current_user.id:
         raise HTTPException(403, "Not authorized")
 
+    db.query(Slot).filter(Slot.offering_id == id).delete()
+
     db.delete(db_offering)
     db.commit()
-
-    return db_offering
 
 
 def get_offering_by_id(db: Session, id: int):
