@@ -43,7 +43,7 @@ def get_booking_by_id(db: Session, id: int):
 def get_bookings_by_offering(db: Session, offering_id: int):
     return db.query(Booking).join(Slot).filter(Slot.offering_id == offering_id).all()
 
-def get_bookings_by_customer(db: Session, customer_id: int):
+def get_bookings_by_customer_service(db: Session, customer_id: int):
     return db.query(Booking).filter(Booking.customer_id == customer_id).all()
 
 def update_booking_service(db: Session, id: int, booking_update, current_user):

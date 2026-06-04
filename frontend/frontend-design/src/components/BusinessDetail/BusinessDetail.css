@@ -1,0 +1,127 @@
+.business-detail-container {
+  min-height: 100vh;
+  padding: 32px;
+  background: linear-gradient(180deg, #e8f1ff 0%, #f6faff 100%);
+}
+
+.business-detail-card {
+  width: min(100%, 1200px);
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 30px;
+  box-shadow: 0 24px 60px rgba(31, 41, 91, 0.12);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.back-button {
+  align-self: flex-start;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 12px;
+  background: #f0f4ff;
+  color: #2752ff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.back-button:hover {
+  background: #e4ebff;
+}
+
+.business-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.business-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: #1838c8;
+  margin: 0 0 8px 0;
+}
+
+.business-details-info {
+  font-size: 16px;
+  color: #56608c;
+  margin: 0;
+}
+
+.offerings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.offerings-title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1838c8;
+  margin: 0;
+}
+
+.offerings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+/* Scrollbar styling */
+.offerings-grid::-webkit-scrollbar {
+  height: 8px;
+}
+
+.offerings-grid::-webkit-scrollbar-track {
+  background: #f0f4ff;
+  border-radius: 999px;
+}
+
+.offerings-grid::-webkit-scrollbar-thumb {
+  background: #d4dcf4;
+  border-radius: 999px;
+}
+
+.offerings-grid::-webkit-scrollbar-thumb:hover {
+  background: #b8c4e8;
+}
+
+.no-offerings {
+  color: #56608c;
+  font-size: 16px;
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.loading,
+.error-message {
+  text-align: center;
+  font-size: 18px;
+  color: #56608c;
+  padding: 40px 20px;
+}
+
+.error-message {
+  color: #d32f2f;
+  margin-bottom: 20px;
+}
+
+@media (max-width: 680px) {
+  .business-detail-card {
+    padding: 24px;
+  }
+
+  .business-title {
+    font-size: 28px;
+  }
+
+  .offerings-grid {
+    grid-template-columns: 1fr;
+  }
+}

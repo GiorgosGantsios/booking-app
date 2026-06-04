@@ -1,0 +1,313 @@
+.account-page-container {
+  min-height: 100vh;
+  padding: 32px;
+  background: linear-gradient(180deg, #eef4ff 0%, #f6fbff 100%);
+}
+
+.account-page-card {
+  max-width: 1180px;
+  margin: 0 auto;
+  background: #ffffff;
+  border-radius: 30px;
+  box-shadow: 0 24px 60px rgba(31, 41, 91, 0.12);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.account-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.account-title {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1943cc;
+}
+
+.account-subtitle {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #54628c;
+  line-height: 1.7;
+}
+
+.back-button,
+.all-bookings-toggle,
+.account-button {
+  cursor: pointer;
+  border: none;
+  border-radius: 16px;
+  background: #2752ff;
+  color: white;
+  font-weight: 700;
+}
+
+.back-button {
+  padding: 12px 18px;
+  background: transparent;
+  color: #2752ff;
+  border: 1px solid #d4dcf4;
+}
+
+.back-button:hover,
+.all-bookings-toggle:hover,
+.account-button:hover {
+  opacity: 0.95;
+}
+
+.account-overview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.account-details-card,
+.upcoming-bookings-card {
+  border-radius: 24px;
+  padding: 24px;
+  background: #f8faff;
+  border: 1px solid #d8e2fc;
+}
+
+.account-details-title,
+.upcoming-title,
+.calendar-title,
+.all-bookings-header,
+.day-bookings-header {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1733c6;
+}
+
+.account-detail-line {
+  margin-top: 14px;
+  color: #424a6b;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.upcoming-value {
+  margin-top: 18px;
+  font-size: 44px;
+  font-weight: 800;
+  color: #1943cc;
+}
+
+.upcoming-note {
+  margin-top: 14px;
+  color: #5b6798;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.account-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+}
+
+.calendar-panel,
+.all-bookings-panel {
+  background: #f7faff;
+  border-radius: 28px;
+  border: 1px solid #d9e3fc;
+  padding: 24px;
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.calendar-subtitle {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #5c6a95;
+}
+
+.all-bookings-toggle {
+  padding: 12px 18px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.calendar-day {
+  min-height: 70px;
+  border-radius: 18px;
+  border: 1px solid #dfe6fb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #1c2b55;
+  position: relative;
+  font-weight: 700;
+}
+
+.calendar-day.has-booking {
+  border-color: #4d71ff;
+}
+
+.calendar-day.selected {
+  background: #4d71ff;
+  color: white;
+}
+
+.booking-dot {
+  position: absolute;
+  bottom: 8px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2752ff;
+}
+
+.day-bookings-card {
+  margin-top: 20px;
+  padding: 20px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid #e4e9fb;
+}
+
+.day-bookings-header {
+  margin-bottom: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1b2a61;
+}
+
+.booking-list {
+  display: grid;
+  gap: 14px;
+}
+
+.booking-list-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #f4f7ff;
+  align-items: center;
+}
+
+.booking-business,
+.booking-service {
+  color: #1d2c60;
+}
+
+.booking-service {
+  margin-top: 6px;
+  color: #4f5d85;
+  font-size: 14px;
+}
+
+.booking-meta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #4f5d85;
+  font-size: 14px;
+}
+
+.booking-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 88px;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: white;
+}
+
+.booking-status.confirmed {
+  background: #2752ff;
+}
+
+.booking-status.pending {
+  background: #ff9f1d;
+}
+
+.booking-empty {
+  padding: 22px;
+  border-radius: 18px;
+  background: #f0f4ff;
+  color: #5b6591;
+}
+
+.all-bookings-header {
+  margin-bottom: 18px;
+}
+
+.all-bookings-list {
+  display: grid;
+  gap: 16px;
+}
+
+.all-booking-card {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #e4e9fb;
+}
+
+.all-booking-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.all-booking-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  color: #4f5d85;
+}
+
+.booking-date {
+  font-weight: 700;
+  color: #1b2a61;
+}
+
+@media (max-width: 1024px) {
+  .account-overview,
+  .account-content {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .account-page-card {
+    padding: 24px;
+  }
+
+  .calendar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .calendar-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

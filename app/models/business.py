@@ -17,4 +17,4 @@ class Business(Base):
     location = Column(String)
 
     owner = relationship("User", back_populates="businesses")
-    offerings = relationship("Offering", back_populates="business", cascade="all, delete-orphan")
+    offerings = relationship("Offering", back_populates="business", cascade="all, delete-orphan", passive_deletes=True)

@@ -13,7 +13,8 @@ from services.booking_service import (
     get_booking_by_id,
     get_bookings_by_offering,
     update_booking_service,
-    delete_booking_service
+    delete_booking_service,
+    get_bookings_by_customer_service
 )
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
@@ -48,7 +49,7 @@ def get_bookings_by_customer(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return get_bookings_by_customer(db, customer_id)
+    return get_bookings_by_customer_service(db, customer_id)
 
 @router.put("/{booking_id}", response_model=BookingResponse)
 def update_booking(

@@ -1,6 +1,6 @@
 from sqlalchemy import Column, Integer, String, Boolean
 from sqlalchemy.orm import relationship
-from models.business import Business
+
 
 from db.database import Base
 
@@ -12,4 +12,4 @@ class User(Base):
     password_hash = Column(String)
     is_customer = Column(Boolean, default=True)
     
-    businesses = relationship("Business", back_populates="owner", cascade="all, delete-orphan")
+    businesses = relationship("Business", back_populates="owner", cascade="all, delete-orphan", passive_deletes=True)

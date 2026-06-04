@@ -169,10 +169,11 @@ def delete_offering_service(db: Session, id: int, current_user):
     if db_offering.business.user_id != current_user.id:
         raise HTTPException(403, "Not authorized")
 
-    db.query(Slot).filter(Slot.offering_id == id).delete()
+    offering = db.query(Offering).filter(Offering.id == id).first()
 
-    db.delete(db_offering)
-    db.commit()
+    if offering:
+        db.delete(offering)
+        db.commit()
 
 
 def get_offering_by_id(db: Session, id: int):

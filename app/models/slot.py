@@ -13,4 +13,4 @@ class Slot(Base):
     is_available = Column(Boolean, default=True)
 
     offering = relationship("Offering", back_populates="slots")
-    booking = relationship("Booking", back_populates="slot", cascade='all, delete-orphan')
+    booking = relationship("Booking", back_populates="slot", passive_deletes=True)

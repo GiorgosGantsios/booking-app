@@ -21,4 +21,4 @@ class Offering(Base):
     end_time = Column(Time)
 
     business = relationship("Business", back_populates="offerings")
-    slots = relationship("Slot", back_populates="offering", cascade="all, delete-orphan")
+    slots = relationship("Slot", back_populates="offering", cascade="all, delete-orphan", passive_deletes=True)

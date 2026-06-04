@@ -11,3 +11,4 @@ class Booking(Base):
     notes = Column(String)
 
     slot = relationship("Slot", back_populates="booking")
+    # customer = relationship("User", back_populates="booking")
