@@ -1,7 +1,8 @@
 from fastapi import HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from models.booking import Booking
+from models.offering import Offering
 from models.slot import Slot
 
 
@@ -32,20 +33,45 @@ def create_booking_service(db, booking, current_user):
     db.refresh(db_booking)
     return db_booking
 
+
 def get_booking_by_id(db: Session, id: int):
-    booking = db.get(Booking, id)
+    booking = db.query(Booking).options(
+        joinedload(Booking.slot).joinedload(Slot.offering).joinedload(Offering.business)
+    ).get(id)
 
     if not booking:
         raise HTTPException(404, "Booking not found")
 
+    _load_booking_details(booking)
     return booking
 
+
 def get_bookings_by_offering(db: Session, offering_id: int):
-    return db.query(Booking).join(Slot).filter(Slot.offering_id == offering_id).all()
+    bookings = db.query(Booking).join(Slot).options(
+        joinedload(Booking.slot).joinedload(Slot.offering).joinedload(Offering.business)
+    ).filter(Slot.offering_id == offering_id).all()
+    bookings = [_load_booking_details(booking) for booking in bookings]
+    return bookings
+
 
 def get_bookings_by_customer_service(db: Session, customer_id: int):
-    return db.query(Booking).filter(Booking.customer_id == customer_id).all()
+    bookings = db.query(Booking).options(
+        joinedload(Booking.slot).joinedload(Slot.offering).joinedload(Offering.business)
+    ).filter(Booking.customer_id == customer_id).all()
+    bookings = [_load_booking_details(booking) for booking in bookings]
+    return bookings
 
+
+def _load_booking_details(booking: Booking):
+    slot = booking.slot
+    offering = getattr(slot, 'offering', None) if slot else None
+    business = getattr(offering, 'business', None) if offering else None
+
+    booking.business_name = getattr(business, 'business_name', None)
+    booking.offering_name = getattr(offering, 'name', None)
+    booking.duration = getattr(offering, 'duration', None)
+    booking.price = getattr(offering, 'price', None)
+    return booking
 def update_booking_service(db: Session, id: int, booking_update, current_user):
     # only the customer who made the booking can update it
     # or the business who owns the offering can update it (e.g. to cancel it)

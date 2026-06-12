@@ -43,8 +43,7 @@ def get_slot(
 @router.get("/offering/{offering_id}", response_model=List[SlotResponse])
 def get_slots(
     offering_id: int,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    db: Session = Depends(get_db)
 ):
     return get_slots_by_offering(db, offering_id)
 

@@ -3,10 +3,15 @@ from core.security import get_current_user
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from schemas.business import BusinessCreate, BusinessResponse, BusinessUpdate
-from services.business_service import create_business_service, read_business, delete_business_service, update_business_service
+from services.business_service import create_business_service, get_all_businesses, read_business, delete_business_service, update_business_service
 from dependencies import get_db
 
 router = APIRouter(prefix="/business", tags=["business"])
+
+@router.get("/", response_model=list[BusinessResponse])
+def list_businesses(db: Session = Depends(get_db)):
+    return get_all_businesses(db)
+
 
 @router.post("/")
 def create_business(

@@ -294,6 +294,108 @@
   cursor: not-allowed;
 }
 
+.booking-notes-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.booking-notes-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #3b4b7b;
+}
+
+.booking-notes-input {
+  width: 100%;
+  min-height: 90px;
+  resize: vertical;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #dfe6fb;
+  background: #f8faff;
+  color: #172149;
+  font-size: 14px;
+  outline: none;
+}
+
+.booking-notes-input:focus {
+  border-color: #2752ff;
+  box-shadow: 0 0 0 4px rgba(39, 82, 255, 0.08);
+}
+
+.booking-confirmation-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(23, 33, 73, 0.26);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  z-index: 50;
+}
+
+.booking-confirmation-card {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 32px 70px rgba(23, 33, 73, 0.14);
+  max-width: 480px;
+  width: 100%;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.booking-confirmation-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.action-button {
+  flex: 1 1 0;
+  min-width: 120px;
+  border-radius: 14px;
+  border: none;
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.action-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.confirm-button {
+  background: #2752ff;
+  color: #ffffff;
+}
+
+.confirm-button:hover:not(:disabled) {
+  background: #1838c8;
+}
+
+.secondary-button {
+  background: #f4f7ff;
+  color: #172149;
+  border: 1px solid #dfe6fb;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #e8efff;
+}
+
+.confirm-button:disabled,
+.secondary-button:disabled {
+  background: #c5cce8;
+  color: #8894b8;
+  cursor: not-allowed;
+}
+
 @media (max-width: 680px) {
   .offering-details {
     flex-direction: column;

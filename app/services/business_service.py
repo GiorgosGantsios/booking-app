@@ -8,6 +8,10 @@ from services.user_service import find_user
 from fastapi import Depends, HTTPException, status
 
 
+def get_all_businesses(db: Session = Depends(get_db)):
+    return db.query(Business).all()
+
+
 def read_business(db: Session = Depends(get_db), id: int=id)->BusinessResponse:
     found_business = db.query(Business).get(id)
     if not found_business:

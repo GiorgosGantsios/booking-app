@@ -1,77 +1,66 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import './MainPage.css';
 
-const businessData = [
-  {
-    id: 1,
-    name: 'Bluebird Studio',
-    category: 'Hair Salon',
-    rating: 4.9,
-    location: 'Downtown',
-    description: 'Modern hair styling and beauty treatments.',
-  },
-  {
-    id: 2,
-    name: 'Maple Wellness',
-    category: 'Spa & Massage',
-    rating: 4.8,
-    location: 'Uptown',
-    description: 'Relaxing massage, facials, and wellness packages.',
-  },
-  {
-    id: 3,
-    name: 'Peak Fitness',
-    category: 'Gym',
-    rating: 4.7,
-    location: 'Riverside',
-    description: 'Personal training and group workout classes.',
-  },
-  {
-    id: 4,
-    name: 'Petal Cafe',
-    category: 'Coffee & Co-working',
-    rating: 4.6,
-    location: 'Midtown',
-    description: 'Cozy cafe with booking for events and meetings.',
-  },
-  {
-    id: 5,
-    name: 'Canvas Creative',
-    category: 'Art Studio',
-    rating: 4.9,
-    location: 'Old Town',
-    description: 'Workshops, classes, and creative sessions.',
-  },
-  {
-    id: 6,
-    name: 'Glow Dental',
-    category: 'Dentist',
-    rating: 4.8,
-    location: 'City Center',
-    description: 'Quick appointments for cleanings and checkups.',
-  },
-];
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8000';
 
-const MainPage = ({ onBusinessClick, onAccountClick }) => {
+const MainPage = ({ isLoggedIn, onLogin, onLogout, onBusinessClick, onAccountClick }) => {
+  const [businessData, setBusinessData] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    const fetchBusinesses = async () => {
+      setLoading(true);
+      setError(null);
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/business`);
+        if (!response.ok) {
+          const body = await response.json();
+          throw new Error(body.detail || 'Unable to load businesses');
+        }
+        const data = await response.json();
+        setBusinessData(data);
+      } catch (err) {
+        setError(err.message || 'Unable to load businesses');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchBusinesses();
+  }, []);
 
   const filteredBusinesses = useMemo(
     () =>
       businessData.filter((business) => {
         const lowerSearch = searchTerm.toLowerCase();
+        const name = business.business_name?.toLowerCase() || '';
+        const location = business.location?.toLowerCase() || '';
+        const description = business.description?.toLowerCase() || '';
         return (
-          business.name.toLowerCase().includes(lowerSearch) ||
-          business.category.toLowerCase().includes(lowerSearch) ||
-          business.location.toLowerCase().includes(lowerSearch) ||
-          business.description.toLowerCase().includes(lowerSearch)
+          name.includes(lowerSearch) ||
+          location.includes(lowerSearch) ||
+          description.includes(lowerSearch)
         );
       }),
-    [searchTerm]
+    [searchTerm, businessData]
   );
 
   const handleViewOffering = (businessId) => {
     if (onBusinessClick) {
       onBusinessClick(businessId);
+    }
+  };
+
+  const handleAuthClick = () => {
+    if (isLoggedIn) {
+      if (window.confirm('Are you sure you want to log out?')) {
+        onLogout?.();
+      }
+    } else {
+      onLogin?.();
     }
   };
 
@@ -83,7 +72,12 @@ const MainPage = ({ onBusinessClick, onAccountClick }) => {
             <div className="page-title">Find your next service</div>
             <div className="page-subtitle">Browse businesses, compare offerings, and book instantly.</div>
           </div>
-          <div className="page-count">{businessData.length} businesses</div>
+          <div className="page-header-right">
+            <div className="page-count">{businessData.length} businesses</div>
+            <button type="button" className="auth-button" onClick={handleAuthClick}>
+              {isLoggedIn ? 'Log out' : 'Login'}
+            </button>
+          </div>
         </div>
 
         <div className="search-bar-wrapper">
@@ -98,24 +92,32 @@ const MainPage = ({ onBusinessClick, onAccountClick }) => {
 
         <div className="page-content">
           <div className="business-grid">
-            {filteredBusinesses.map((business) => (
-              <article className="business-card" key={business.id}>
-                <div className="business-card-content">
-                  <div className="business-card-top">
-                    <div className="business-name">{business.name}</div>
-                    <span className="business-badge">{business.category}</span>
+            {loading ? (
+              <div className="loading-message">Loading businesses...</div>
+            ) : error ? (
+              <div className="error-message">{error}</div>
+            ) : filteredBusinesses.length === 0 ? (
+              <div className="empty-message">No businesses found.</div>
+            ) : (
+              filteredBusinesses.map((business) => (
+                <article className="business-card" key={business.id}>
+                  <div className="business-card-content">
+                    <div className="business-card-top">
+                      <div className="business-name">{business.business_name}</div>
+                      <span className="business-badge">{business.business_email || 'Business'}</span>
+                    </div>
+                    <p className="business-description">{business.description}</p>
+                    <div className="business-meta">
+                      <span>{business.location}</span>
+                      <span>⭐ 4.5</span>
+                    </div>
                   </div>
-                  <p className="business-description">{business.description}</p>
-                  <div className="business-meta">
-                    <span>{business.location}</span>
-                    <span>⭐ {business.rating}</span>
-                  </div>
-                </div>
-                <button type="button" className="business-action-button" onClick={() => handleViewOffering(business.id)}>
-                  View offering
-                </button>
-              </article>
-            ))}
+                  <button type="button" className="business-action-button" onClick={() => handleViewOffering(business.id)}>
+                    View offering
+                  </button>
+                </article>
+              ))
+            )}
           </div>
 
           <aside className="sidebar-panel">
@@ -123,7 +125,7 @@ const MainPage = ({ onBusinessClick, onAccountClick }) => {
               <div className="sidebar-title">Your account</div>
               <p className="sidebar-text">Keep your bookings, favorites, and profile all in one place. We'll add your account page next.</p>
               <button type="button" className="account-button" onClick={onAccountClick}>
-                Go to account
+                {isLoggedIn ? 'Go to account' : 'Login to account'}
               </button>
             </div>
           </aside>
