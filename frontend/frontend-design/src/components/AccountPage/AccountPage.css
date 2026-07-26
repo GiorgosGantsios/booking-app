@@ -137,6 +137,23 @@
   padding: 12px 18px;
 }
 
+.month-nav-button {
+  cursor: pointer;
+  border: 1px solid #d4dcf4;
+  border-radius: 16px;
+  background: transparent;
+  color: #2752ff;
+  font-weight: 700;
+  padding: 10px 14px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.month-nav-button:hover {
+  background: #f0f4ff;
+  border-color: #2752ff;
+}
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));

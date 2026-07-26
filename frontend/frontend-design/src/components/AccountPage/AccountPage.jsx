@@ -1,17 +1,21 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import './AccountPage.css';
 
-const defaultDate = new Date().toISOString().slice(0, 10);
-
 const getDaysInMonth = (year, month) => new Date(year, month + 1, 0).getDate();
 
 const AccountPage = ({ token, onBack }) => {
   const [user, setUser] = useState(null);
   const [bookings, setBookings] = useState([]);
-  const [selectedDate, setSelectedDate] = useState(defaultDate);
+  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().slice(0, 10));
   const [showAll, setShowAll] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
+  // Calendar navigation state - defaults to current month
+  const [currentMonth, setCurrentMonth] = useState(() => {
+    const now = new Date();
+    return { year: now.getFullYear(), month: now.getMonth() };
+  });
 
   useEffect(() => {
     if (!token) return;
@@ -85,14 +89,18 @@ const AccountPage = ({ token, onBack }) => {
 
   useEffect(() => {
     if (bookings.length > 0 && !bookings.some((booking) => booking.date === selectedDate)) {
-      setSelectedDate(bookings[0].date || defaultDate);
+      // If selected date is in a different month, update the calendar view
+      const firstBookingDate = new Date(bookings[0].date || new Date());
+      if (currentMonth.year !== firstBookingDate.getFullYear() || currentMonth.month !== firstBookingDate.getMonth()) {
+        setCurrentMonth({ year: firstBookingDate.getFullYear(), month: firstBookingDate.getMonth() });
+      }
     }
-  }, [bookings, selectedDate]);
+  }, [bookings, selectedDate, currentMonth]);
 
   const currentDate = useMemo(() => new Date(selectedDate), [selectedDate]);
   const monthDays = useMemo(
-    () => Array.from({ length: getDaysInMonth(currentDate.getFullYear(), currentDate.getMonth()) }, (_, index) => index + 1),
-    [currentDate]
+    () => Array.from({ length: getDaysInMonth(currentMonth.year, currentMonth.month) }, (_, index) => index + 1),
+    [currentMonth]
   );
 
   const todayBookings = useMemo(
@@ -106,11 +114,38 @@ const AccountPage = ({ token, onBack }) => {
   );
 
   const upcomingCount = useMemo(
-    () => bookings.filter((booking) => booking.date >= defaultDate).length,
+    () => bookings.filter((booking) => booking.date >= new Date().toISOString().slice(0, 10)).length,
     [bookings]
   );
 
-  const monthLabel = currentDate.toLocaleString('default', { month: 'long', year: 'numeric' });
+  const monthLabel = useMemo(() => {
+    const date = new Date(currentMonth.year, currentMonth.month);
+    return date.toLocaleString('default', { month: 'long', year: 'numeric' });
+  }, [currentMonth]);
+
+  const handlePrevMonth = () => {
+    setCurrentMonth(prev => {
+      if (prev.month === 0) {
+        return { year: prev.year - 1, month: 11 };
+      }
+      return { ...prev, month: prev.month - 1 };
+    });
+  };
+
+  const handleNextMonth = () => {
+    setCurrentMonth(prev => {
+      if (prev.month === 11) {
+        return { year: prev.year + 1, month: 0 };
+      }
+      return { ...prev, month: prev.month + 1 };
+    });
+  };
+
+  const handleDayClick = (day) => {
+    const dateString = `${currentMonth.year}-${String(currentMonth.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    setSelectedDate(dateString);
+    setShowAll(false);
+  };
 
   return (
     <div className="account-page-container">
@@ -151,24 +186,29 @@ const AccountPage = ({ token, onBack }) => {
                   <div className="calendar-title">{monthLabel}</div>
                   <div className="calendar-subtitle">Select a day to view bookings</div>
                 </div>
-                <button type="button" className="all-bookings-toggle" onClick={() => setShowAll((current) => !current)}>
-                  {showAll ? 'Hide all bookings' : 'View all bookings'}
-                </button>
+                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <button type="button" className="month-nav-button" onClick={handlePrevMonth}>
+                    ← Prev
+                  </button>
+                  <button type="button" className="month-nav-button" onClick={handleNextMonth}>
+                    Next →
+                  </button>
+                  <button type="button" className="all-bookings-toggle" onClick={() => setShowAll((current) => !current)}>
+                    {showAll ? 'Hide all bookings' : 'View all bookings'}
+                  </button>
+                </div>
               </div>
 
               <div className="calendar-grid">
                 {monthDays.map((day) => {
-                  const dateString = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                  const dateString = `${currentMonth.year}-${String(currentMonth.month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                   const hasBooking = bookingDates.has(dateString);
                   return (
                     <button
                       key={day}
                       type="button"
                       className={`calendar-day ${selectedDate === dateString ? 'selected' : ''} ${hasBooking ? 'has-booking' : ''}`}
-                      onClick={() => {
-                        setSelectedDate(dateString);
-                        setShowAll(false);
-                      }}
+                      onClick={() => handleDayClick(day)}
                     >
                       <span>{day}</span>
                       {hasBooking && <span className="booking-dot" />}
@@ -178,7 +218,7 @@ const AccountPage = ({ token, onBack }) => {
               </div>
 
               <div className="day-bookings-card">
-                <div className="day-bookings-header">Bookings on {new Date(selectedDate).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}</div>
+                <div className="day-bookings-header">Bookings on {new Date(selectedDate).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</div>
                 {todayBookings.length > 0 ? (
                   <ul className="booking-list">
                     {todayBookings.map((booking) => (
@@ -232,7 +272,7 @@ const AccountPage = ({ token, onBack }) => {
                       </article>
                     ))
                   ) : (
-                    <div className="booking-empty">You don’t have any bookings yet.</div>
+                    <div className="booking-empty">You don't have any bookings yet.</div>
                   )}
                 </div>
               </section>

@@ -22,7 +22,8 @@ def serialize_offering(offering: Offering):
         "end_time": offering.end_time,
     }
 
-def generate_slots(offering: Offering, db: Session):
+def generate_slots_for_date_range(offering: Offering, db: Session, start_date: datetime.date, end_date: datetime.date):
+    """Generate slots for a specific date range, preserving existing booked slots."""
     days_map = {
         "mon": 0,
         "tue": 1,
@@ -34,37 +35,70 @@ def generate_slots(offering: Offering, db: Session):
     }
 
     available_days = [d.strip().lower() for d in offering.available_days.split(",")]
+    available_weekdays = [days_map[d] for d in available_days]
 
-    today = datetime.utcnow().date()
+    current_date = start_date
+    while current_date <= end_date:
+        if current_date.weekday() in available_weekdays:
+            # Check if slots already exist for this date
+            existing_slots = db.query(Slot).filter(
+                Slot.offering_id == offering.id,
+                Slot.start_time >= datetime.combine(current_date, datetime.min.time()),
+                Slot.start_time < datetime.combine(current_date, datetime.max.time())
+            ).all()
+            
+            # If we already have slots for this day, skip
+            if existing_slots:
+                current_date += timedelta(days=1)
+                continue
 
-    for i in range(14):
-        day_date = today + timedelta(days=i)
+            # Generate new slots for this day
+            current_time = datetime.combine(current_date, offering.start_time)
+            end_boundary = datetime.combine(current_date, offering.end_time)
 
-        if day_date.weekday() not in [days_map[d] for d in available_days]:
-            continue
+            current_time = current_time.replace(second=0, microsecond=0)
+            end_boundary = end_boundary.replace(second=0, microsecond=0)
 
-        current_time = datetime.combine(day_date, offering.start_time)
-        end_boundary = datetime.combine(day_date, offering.end_time)
+            while current_time + timedelta(minutes=offering.duration) <= end_boundary:
+                slot_end = current_time + timedelta(minutes=offering.duration)
 
-        # remove seconds/microseconds
-        current_time = current_time.replace(second=0, microsecond=0)
-        end_boundary = end_boundary.replace(second=0, microsecond=0)
+                slot = Slot(
+                    offering_id=offering.id,
+                    start_time=current_time,
+                    end_time=slot_end,
+                    is_available=True
+                )
 
-        while current_time + timedelta(minutes=offering.duration) <= end_boundary:
-            slot_end = current_time + timedelta(minutes=offering.duration)
+                db.add(slot)
+                current_time = slot_end
 
-            slot = Slot(
-                offering_id=offering.id,
-                start_time=current_time,
-                end_time=slot_end,
-                is_available=True
-            )
-
-            db.add(slot)
-
-            current_time = slot_end
+        current_date += timedelta(days=1)
 
     db.commit()
+
+def generate_slots(offering: Offering, db: Session):
+    """Generate slots for the next 14 days from today."""
+    today = datetime.utcnow().date()
+    end_date = today + timedelta(days=14)
+    generate_slots_for_date_range(offering, db, today, end_date)
+
+def refresh_slots(offering: Offering, db: Session):
+    """Refresh slots - delete only future available slots and regenerate.
+    This preserves booked slots and only regenerates available ones."""
+    today = datetime.utcnow().date()
+    
+    # Delete only future available (not booked) slots
+    db.query(Slot).filter(
+        Slot.offering_id == offering.id,
+        Slot.start_time >= datetime.combine(today, datetime.min.time()),
+        Slot.is_available == True
+    ).delete(synchronize_session=False)
+    
+    db.commit()
+    
+    # Regenerate slots for next 14 days
+    end_date = today + timedelta(days=14)
+    generate_slots_for_date_range(offering, db, today, end_date)
 
 def create_offering_service(db: Session, offering, current_user):
 
@@ -89,13 +123,12 @@ def create_offering_service(db: Session, offering, current_user):
     db.commit()
     db.refresh(db_offering)
 
-    # 🔥 CALL IT HERE
+    # Generate slots for the next 14 days
     generate_slots(db_offering, db)
 
     return db_offering
 
 def get_offerings_by_business(db: Session, business_id: int):
-    # return db.query(Offering).filter(Offering.business_id == business_id).all()
     offerings = db.query(Offering).filter(Offering.business_id == business_id).all()
     return [serialize_offering(o) for o in offerings]
 
@@ -113,32 +146,34 @@ def update_offering_service(db: Session, id: int, offering_update, current_user)
 
     regenerate_slots = False
 
-    # 🔥 Handle available_days (LIST -> STRING)
+    # Handle available_days (LIST -> STRING)
     if "available_days" in update_data:
-        db_offering.available_days = ",".join(update_data["available_days"])
-        regenerate_slots = True
+        new_days = ",".join(update_data["available_days"])
+        if db_offering.available_days != new_days:
+            db_offering.available_days = new_days
+            regenerate_slots = True
 
-    # 🔥 Handle start_time
+    # Handle start_time
     if "start_time" in update_data:
         new_start = update_data["start_time"].replace(second=0, microsecond=0)
         if db_offering.start_time != new_start:
             db_offering.start_time = new_start
             regenerate_slots = True
 
-    # 🔥 Handle end_time
+    # Handle end_time
     if "end_time" in update_data:
         new_end = update_data["end_time"].replace(second=0, microsecond=0)
         if db_offering.end_time != new_end:
             db_offering.end_time = new_end
             regenerate_slots = True
 
-    # 🔥 Handle duration
+    # Handle duration
     if "duration" in update_data:
         if db_offering.duration != update_data["duration"]:
             db_offering.duration = update_data["duration"]
             regenerate_slots = True
 
-    # 🔥 Handle simple fields
+    # Handle simple fields
     if "name" in update_data:
         db_offering.name = update_data["name"]
 
@@ -148,14 +183,9 @@ def update_offering_service(db: Session, id: int, offering_update, current_user)
     db.commit()
     db.refresh(db_offering)
 
-    # 🔥 VERY IMPORTANT: reset slots if schedule changed
+    # Regenerate slots if schedule changed - this will preserve booked slots
     if regenerate_slots:
-        # delete old slots
-        db.query(Slot).filter(Slot.offering_id == db_offering.id).delete()
-        db.commit()
-
-        # regenerate new ones
-        generate_slots(db_offering, db)
+        refresh_slots(db_offering, db)
 
     return serialize_offering(db_offering)
 
@@ -183,3 +213,19 @@ def get_offering_by_id(db: Session, id: int):
         raise HTTPException(404, "Offering not found")
 
     return serialize_offering(db_offering)
+
+
+def refresh_all_offerings_slots(db: Session):
+    """Refresh slots for all offerings in the database.
+    This is called on startup to ensure all offerings have slots for the next 14 days."""
+    all_offerings = db.query(Offering).all()
+    today = datetime.utcnow().date()
+    end_date = today + timedelta(days=14)
+    
+    for offering in all_offerings:
+        try:
+            # Regenerate slots for each offering
+            refresh_slots(offering, db)
+        except Exception as e:
+            # Log error but continue with other offerings
+            print(f"Error refreshing slots for offering {offering.id}: {e}")
