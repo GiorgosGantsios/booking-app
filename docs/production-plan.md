@@ -15,7 +15,7 @@ Both hosts sit under one domain, so the `SameSite=Strict` refresh cookie still w
 | # | Step | Needs from you | Status |
 |---|------|----------------|--------|
 | 1 | Frontend on Vercel, deployed by GitHub Actions after tests pass | domain, Vercel + GitHub setup | code done, waiting on you |
-| 2 | Database migrations (Alembic) | nothing | not started |
+| 2 | Database migrations (Alembic) | nothing | done, tested on SQLite and Postgres |
 | 3 | Oracle VM, compose stack, `cloudflared`, Tailscale, firewall | Oracle + Cloudflare accounts | not started |
 | 4 | Backend CI/CD: image to GHCR, rolling swap with Docker Rollout | secrets for Tailscale | not started |
 | 5 | Stronger CI: Postgres test run, Playwright end to end, `pip-audit`, `npm audit` | nothing | not started |
@@ -32,22 +32,19 @@ Both hosts sit under one domain, so the `SameSite=Strict` refresh cookie still w
 - The Vercel project's Root Directory stays empty: the CLI runs from `frontend/frontend-design`.
 - `frontend/frontend-design/.vercel/project.json` (team and project ids, not secrets) is committed so the CLI finds the project. The only GitHub secret is `VERCEL_TOKEN`.
 
-## Step 2: migrations (before any auto-deploy of the backend)
+## Step 2: migrations (done)
 
-Today startup runs `Base.metadata.create_all`, which never alters existing tables, so a new column would
-break production. Plan:
-
-1. Add `alembic` to `requirements.txt`; `alembic init` in `app/`, point `env.py` at `db.database.Base`, the
-   `DATABASE_URL`, and import every model module (same list as `main.py`).
-2. Create a baseline revision that matches the current schema. For the fresh production DB run
-   `alembic upgrade head`; for any existing DB run `alembic stamp head` once.
-3. Remove `create_all` from startup; run `alembic upgrade head` before the app starts (compose `command`
-   or entrypoint). Tests keep `create_all` on a temp SQLite file.
-4. Rule: expand then contract. A deploy may add columns or tables; dropping or renaming happens one deploy
-   later, so the old container still works during the rolling swap.
-5. CI test: build a DB with `alembic upgrade head` and compare it with the models (`alembic check`).
-6. Move `refresh_all_offerings_slots` out of startup into one place that runs once (two containers overlap
-   during a swap), or make it safe to run twice (it already skips existing start times).
+- `app/alembic.ini` and `app/migrations/` (baseline `0001` matches the schema at the time). The backend runs
+  `alembic upgrade head` at startup (`migrate_database` in `main.py`) instead of `create_all`; a start
+  with nothing to do changes nothing, so the old and the new container can overlap during a rolling swap.
+- `models/__init__.py` is the one list of model modules (startup, Alembic and the SQLite copy script use it).
+- `tests/test_migrations.py` fails when a model change has no migration.
+- Rule: expand then contract. A deploy may add columns or tables; dropping or renaming happens one deploy
+  later, so the old container still works while the new one starts.
+- A database that predates Alembic needs `create_all` (for tables it lacks) and then `alembic stamp head` (README, "Database schema changes").
+- Not done on purpose: two containers starting a *new* migration at the same moment is not guarded; a rolling
+  swap starts only one new container, so it cannot happen there.
+- Still open: `refresh_all_offerings_slots` runs at every startup; it skips existing start times, so running it twice is safe.
 
 ## Step 3: Oracle VM
 

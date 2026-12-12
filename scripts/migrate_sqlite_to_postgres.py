@@ -23,17 +23,7 @@ from sqlalchemy import create_engine, insert, select, text  # noqa: E402
 
 from db.database import Base  # noqa: E402
 
-# models/__init__.py is empty, so each module has to be imported by name to get
-# its table registered on Base.metadata.
-from models import (  # noqa: E402,F401
-    availability_exception,
-    booking,
-    business,
-    business_staff,
-    offering,
-    slot,
-    user,
-)
+import models  # noqa: E402,F401  registers every table on Base.metadata
 
 # Parents before children: rows are inserted in this order and cleared in reverse.
 TABLE_ORDER = [
@@ -94,8 +84,6 @@ def main():
     target_engine = create_engine(args.target)
 
     tables = [Base.metadata.tables[name] for name in TABLE_ORDER]
-
-    Base.metadata.create_all(bind=target_engine)
 
     with source_engine.connect() as source, target_engine.begin() as target:
         if args.truncate:

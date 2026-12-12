@@ -75,8 +75,9 @@ docker compose down         # stop;  add -v to also delete the database volume
 
 ## Bringing the existing SQLite data across
 
-`app/app.db` is the development database. To copy it into Postgres, publish the
-db port (uncomment the `ports` block under `db` in `docker-compose.yml`), then:
+`app/app.db` is the development database. To copy it into Postgres, start the stack once
+(the backend creates the empty tables through Alembic), publish the db port (uncomment the
+`ports` block under `db` in `docker-compose.yml`), then:
 
 ```bash
 pip install psycopg2-binary
@@ -88,6 +89,29 @@ python scripts/migrate_sqlite_to_postgres.py \
 It preserves primary keys so foreign keys survive, and fast-forwards Postgres'
 id sequences past the imported rows. The target must be empty — pass
 `--truncate` to clear it first.
+
+## Database schema changes (Alembic)
+
+The backend runs `alembic upgrade head` on every start, so a new image brings its own database
+up to date. To change the schema: edit the model, then from `app/` run
+`alembic revision --autogenerate -m "what changed"`, read the generated file in
+`app/migrations/versions/` and fix it by hand if needed. A test fails when the models and the
+migrations disagree. Keep each deploy backward compatible with the previous one (add columns
+first, drop or rename them one deploy later), because the old container keeps running for a moment.
+
+A database created before Alembic existed (an old `app.db`, or an existing Postgres volume) has
+tables but no version record, so the first start fails with "table already exists". Marking it as
+current (`alembic stamp head`) is only right when it already has *every* table, and an older database
+may lack newer ones such as `refresh_tokens`. So create the missing tables first, then stamp:
+
+```bash
+cd app && pip install -r ../requirements.txt
+python -c "import models; from db.database import Base, engine; Base.metadata.create_all(engine)" && alembic stamp head
+# Docker stack (needs .env and the stack running):
+docker compose exec backend sh -c 'python -c "import models; from db.database import Base, engine; Base.metadata.create_all(engine)" && alembic stamp head'
+```
+
+A new, empty database needs none of this.
 
 ## Deploying the containers separately
 

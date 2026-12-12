@@ -2,6 +2,8 @@ import logging
 import os
 import time
 
+from alembic import command
+from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -9,10 +11,8 @@ from sqlalchemy.exc import OperationalError
 
 from core.config import PRODUCTION
 from routers import users, businesses, offerings, slots, bookings, availability, analytics
-from models import *
-from models import booking  # 👈 force import
-from models import business_staff, availability_exception, refresh_token  # 👈 force import (new models)
-from db.database import Base, engine, SessionLocal
+import models  # noqa: F401  registers every table on Base.metadata
+from db.database import engine, SessionLocal
 from services.offering_service import refresh_all_offerings_slots
 
 logging.basicConfig(level=logging.INFO)
@@ -71,12 +71,20 @@ def wait_for_database(attempts: int = 30, delay_seconds: float = 2.0):
             time.sleep(delay_seconds)
 
 
+def migrate_database():
+    """Apply any Alembic migrations that have not run yet (a no-op when the schema is current)."""
+    app_dir = os.path.dirname(os.path.abspath(__file__))
+    config = Config(os.path.join(app_dir, "alembic.ini"))
+    config.set_main_option("script_location", os.path.join(app_dir, "migrations"))
+    command.upgrade(config, "head")
+
+
 @app.on_event("startup")
 async def startup_event():
-    """Wait for the database, create any missing tables, then regenerate slots
+    """Wait for the database, bring its schema up to date, then regenerate slots
     for all offerings so they cover the next 14 days."""
     wait_for_database()
-    Base.metadata.create_all(bind=engine)
+    migrate_database()
 
     logger.info("Starting up - regenerating slots for all offerings...")
     db = SessionLocal()

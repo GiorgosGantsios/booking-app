@@ -15,3 +15,6 @@ python-multipart==0.0.22
 
 # Postgres driver, used when DATABASE_URL is postgresql+psycopg2://...
 psycopg2-binary==2.9.10
+
+# Database migrations, run at startup (see app/migrations).
+alembic==1.14.0
