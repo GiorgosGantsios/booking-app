@@ -22,5 +22,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 
-# vercel
-.vercel
+# vercel: keep the project link (ids, not secrets), ignore pulled env files and build output
+.vercel/*
+!.vercel/project.json
+.env*

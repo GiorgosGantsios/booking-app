@@ -30,6 +30,7 @@ Both hosts sit under one domain, so the `SameSite=Strict` refresh cookie still w
   only when the GitHub variable `API_BASE_URL` exists. It swaps `__API_BASE_URL__` in `vercel.json` for that
   variable, builds with it as `REACT_APP_API_BASE_URL`, and deploys with the Vercel CLI.
 - The Vercel project's Root Directory stays empty: the CLI runs from `frontend/frontend-design`.
+- `frontend/frontend-design/.vercel/project.json` (team and project ids, not secrets) is committed so the CLI finds the project. The only GitHub secret is `VERCEL_TOKEN`.
 
 ## Step 2: migrations (before any auto-deploy of the backend)
 
