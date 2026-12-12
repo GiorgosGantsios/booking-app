@@ -1,15 +1,15 @@
 .business-detail-container {
   min-height: 100vh;
   padding: 32px;
-  background: linear-gradient(180deg, #e8f1ff 0%, #f6faff 100%);
+  background: linear-gradient(180deg, var(--color-bg-grad-start) 0%, var(--color-bg-grad-end) 100%);
 }
 
 .business-detail-card {
   width: min(100%, 1200px);
   margin: 0 auto;
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: 30px;
-  box-shadow: 0 24px 60px rgba(31, 41, 91, 0.12);
+  box-shadow: var(--shadow-card);
   padding: 32px;
   display: flex;
   flex-direction: column;
@@ -21,15 +21,15 @@
   padding: 10px 16px;
   border: none;
   border-radius: 12px;
-  background: #f0f4ff;
-  color: #2752ff;
+  background: var(--color-surface-alt);
+  color: var(--color-primary);
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
 .back-button:hover {
-  background: #e4ebff;
+  background: var(--color-border);
 }
 
 .business-header {
@@ -42,13 +42,13 @@
 .business-title {
   font-size: 36px;
   font-weight: 700;
-  color: #1838c8;
+  color: var(--color-primary-strong);
   margin: 0 0 8px 0;
 }
 
 .business-details-info {
   font-size: 16px;
-  color: #56608c;
+  color: var(--color-text-secondary);
   margin: 0;
 }
 
@@ -61,7 +61,7 @@
 .offerings-title {
   font-size: 24px;
   font-weight: 700;
-  color: #1838c8;
+  color: var(--color-primary-strong);
   margin: 0;
 }
 
@@ -79,21 +79,21 @@
 }
 
 .offerings-grid::-webkit-scrollbar-track {
-  background: #f0f4ff;
+  background: var(--color-surface-alt);
   border-radius: 999px;
 }
 
 .offerings-grid::-webkit-scrollbar-thumb {
-  background: #d4dcf4;
+  background: var(--color-border-strong);
   border-radius: 999px;
 }
 
 .offerings-grid::-webkit-scrollbar-thumb:hover {
-  background: #b8c4e8;
+  background: var(--color-text-faint);
 }
 
 .no-offerings {
-  color: #56608c;
+  color: var(--color-text-secondary);
   font-size: 16px;
   text-align: center;
   padding: 40px 20px;
@@ -103,12 +103,12 @@
 .error-message {
   text-align: center;
   font-size: 18px;
-  color: #56608c;
+  color: var(--color-text-secondary);
   padding: 40px 20px;
 }
 
 .error-message {
-  color: #d32f2f;
+  color: var(--color-danger);
   margin-bottom: 20px;
 }
 

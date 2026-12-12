@@ -14,7 +14,9 @@ from services.booking_service import (
     get_bookings_by_offering,
     update_booking_service,
     delete_booking_service,
-    get_bookings_by_customer_service
+    get_bookings_by_customer_service,
+    confirm_reschedule_service,
+    decline_reschedule_service,
 )
 
 router = APIRouter(prefix="/bookings", tags=["bookings"])
@@ -33,7 +35,7 @@ def get_booking(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return get_booking_by_id(db, booking_id)
+    return get_booking_by_id(db, booking_id, current_user)
 
 @router.get("/offering/{offering_id}", response_model=List[BookingResponse])
 def get_bookings(
@@ -41,7 +43,7 @@ def get_bookings(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return get_bookings_by_offering(db, offering_id)
+    return get_bookings_by_offering(db, offering_id, current_user)
 
 @router.get("/customer/{customer_id}", response_model=List[BookingResponse])
 def get_bookings_by_customer(
@@ -49,7 +51,7 @@ def get_bookings_by_customer(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    return get_bookings_by_customer_service(db, customer_id)
+    return get_bookings_by_customer_service(db, customer_id, current_user)
 
 @router.put("/{booking_id}", response_model=BookingResponse)
 def update_booking(
@@ -68,3 +70,19 @@ def delete_booking(
 ):
     delete_booking_service(db, booking_id, current_user)
     return {"detail": "Booking deleted"}
+
+@router.post("/{booking_id}/confirm-reschedule", response_model=BookingResponse)
+def confirm_reschedule(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    return confirm_reschedule_service(db, booking_id, current_user)
+
+@router.post("/{booking_id}/decline-reschedule", response_model=BookingResponse)
+def decline_reschedule(
+    booking_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    return decline_reschedule_service(db, booking_id, current_user)

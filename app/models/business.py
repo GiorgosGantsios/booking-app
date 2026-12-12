@@ -18,3 +18,5 @@ class Business(Base):
 
     owner = relationship("User", back_populates="businesses")
     offerings = relationship("Offering", back_populates="business", cascade="all, delete-orphan", passive_deletes=True)
+    staff = relationship("BusinessStaff", back_populates="business", cascade="all, delete-orphan", passive_deletes=True)
+    availability_exceptions = relationship("AvailabilityException", back_populates="business", cascade="all, delete-orphan", passive_deletes=True)

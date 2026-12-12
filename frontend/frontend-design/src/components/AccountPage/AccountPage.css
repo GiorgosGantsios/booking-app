@@ -1,15 +1,15 @@
 .account-page-container {
   min-height: 100vh;
   padding: 32px;
-  background: linear-gradient(180deg, #eef4ff 0%, #f6fbff 100%);
+  background: linear-gradient(180deg, var(--color-bg-grad-start) 0%, var(--color-bg-grad-end) 100%);
 }
 
 .account-page-card {
   max-width: 1180px;
   margin: 0 auto;
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: 30px;
-  box-shadow: 0 24px 60px rgba(31, 41, 91, 0.12);
+  box-shadow: var(--shadow-card);
   padding: 32px;
   display: flex;
   flex-direction: column;
@@ -26,13 +26,13 @@
 .account-title {
   font-size: 32px;
   font-weight: 700;
-  color: #1943cc;
+  color: var(--color-primary-strong);
 }
 
 .account-subtitle {
   margin-top: 8px;
   font-size: 15px;
-  color: #54628c;
+  color: var(--color-text-secondary);
   line-height: 1.7;
 }
 
@@ -42,7 +42,7 @@
   cursor: pointer;
   border: none;
   border-radius: 16px;
-  background: #2752ff;
+  background: var(--color-primary);
   color: white;
   font-weight: 700;
 }
@@ -50,8 +50,8 @@
 .back-button {
   padding: 12px 18px;
   background: transparent;
-  color: #2752ff;
-  border: 1px solid #d4dcf4;
+  color: var(--color-primary);
+  border: 1px solid var(--color-border-strong);
 }
 
 .back-button:hover,
@@ -70,8 +70,8 @@
 .upcoming-bookings-card {
   border-radius: 24px;
   padding: 24px;
-  background: #f8faff;
-  border: 1px solid #d8e2fc;
+  background: var(--color-input-bg);
+  border: 1px solid var(--color-border);
 }
 
 .account-details-title,
@@ -81,12 +81,12 @@
 .day-bookings-header {
   font-size: 18px;
   font-weight: 700;
-  color: #1733c6;
+  color: var(--color-primary-strong);
 }
 
 .account-detail-line {
   margin-top: 14px;
-  color: #424a6b;
+  color: var(--color-text-secondary);
   line-height: 1.7;
   font-size: 14px;
 }
@@ -95,12 +95,12 @@
   margin-top: 18px;
   font-size: 44px;
   font-weight: 800;
-  color: #1943cc;
+  color: var(--color-primary-strong);
 }
 
 .upcoming-note {
   margin-top: 14px;
-  color: #5b6798;
+  color: var(--color-text-secondary);
   line-height: 1.7;
   font-size: 14px;
 }
@@ -113,9 +113,9 @@
 
 .calendar-panel,
 .all-bookings-panel {
-  background: #f7faff;
+  background: var(--color-surface-alt);
   border-radius: 28px;
-  border: 1px solid #d9e3fc;
+  border: 1px solid var(--color-border);
   padding: 24px;
 }
 
@@ -130,7 +130,7 @@
 .calendar-subtitle {
   margin-top: 6px;
   font-size: 14px;
-  color: #5c6a95;
+  color: var(--color-text-secondary);
 }
 
 .all-bookings-toggle {
@@ -139,10 +139,10 @@
 
 .month-nav-button {
   cursor: pointer;
-  border: 1px solid #d4dcf4;
+  border: 1px solid var(--color-border-strong);
   border-radius: 16px;
   background: transparent;
-  color: #2752ff;
+  color: var(--color-primary);
   font-weight: 700;
   padding: 10px 14px;
   font-size: 14px;
@@ -150,8 +150,8 @@
 }
 
 .month-nav-button:hover {
-  background: #f0f4ff;
-  border-color: #2752ff;
+  background: var(--color-surface-alt);
+  border-color: var(--color-primary);
 }
 
 .calendar-grid {
@@ -163,23 +163,45 @@
 .calendar-day {
   min-height: 70px;
   border-radius: 18px;
-  border: 1px solid #dfe6fb;
+  border: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #ffffff;
-  color: #1c2b55;
+  background: var(--color-surface);
+  color: var(--color-text);
   position: relative;
   font-weight: 700;
 }
 
 .calendar-day.has-booking {
-  border-color: #4d71ff;
+  border-color: var(--color-primary-soft);
 }
 
 .calendar-day.selected {
-  background: #4d71ff;
+  background: var(--color-primary-soft);
   color: white;
+}
+
+/* Past days stay visible and clickable - just visually muted. */
+.calendar-day.past {
+  color: var(--color-text-faint);
+  background: var(--color-surface-muted);
+}
+
+.calendar-day.past.selected {
+  background: var(--color-text-faint);
+  color: white;
+}
+
+.past-day-badge {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-muted);
+  background: var(--color-border);
+  padding: 3px 9px;
+  border-radius: 20px;
 }
 
 .booking-dot {
@@ -188,22 +210,21 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #2752ff;
+  background: var(--color-primary);
 }
 
 .day-bookings-card {
   margin-top: 20px;
   padding: 20px;
   border-radius: 24px;
-  background: #ffffff;
-  border: 1px solid #e4e9fb;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
 }
 
 .day-bookings-header {
   margin-bottom: 16px;
   font-size: 16px;
   font-weight: 700;
-  color: #1b2a61;
 }
 
 .booking-list {
@@ -217,18 +238,18 @@
   gap: 16px;
   padding: 16px;
   border-radius: 18px;
-  background: #f4f7ff;
+  background: var(--color-surface-alt);
   align-items: center;
 }
 
 .booking-business,
 .booking-service {
-  color: #1d2c60;
+  color: var(--color-text);
 }
 
 .booking-service {
   margin-top: 6px;
-  color: #4f5d85;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
@@ -237,7 +258,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  color: #4f5d85;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
@@ -254,18 +275,18 @@
 }
 
 .booking-status.confirmed {
-  background: #2752ff;
+  background: var(--color-primary);
 }
 
 .booking-status.pending {
-  background: #ff9f1d;
+  background: var(--color-pending);
 }
 
 .booking-empty {
   padding: 22px;
   border-radius: 18px;
-  background: #f0f4ff;
-  color: #5b6591;
+  background: var(--color-surface-alt);
+  color: var(--color-text-secondary);
 }
 
 .all-bookings-header {
@@ -283,8 +304,119 @@
   gap: 16px;
   padding: 18px;
   border-radius: 20px;
-  background: #ffffff;
-  border: 1px solid #e4e9fb;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.booking-list-item.past,
+.all-booking-card.past {
+  opacity: 0.55;
+}
+
+.form-error {
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
+  padding: 12px 16px;
+  border-radius: 12px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  border: 1px solid var(--color-danger-border);
+}
+
+.pending-reschedules-panel {
+  background: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: 20px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  grid-column: 1 / -1;
+}
+
+.pending-reschedules-header {
+  font-weight: 700;
+  color: var(--color-warning-text);
+  margin-bottom: 12px;
+  font-size: 15px;
+}
+
+.pending-reschedule-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--color-surface);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.pending-reschedule-card:last-child {
+  margin-bottom: 0;
+}
+
+.pending-reschedule-times {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pending-old-time {
+  text-decoration: line-through;
+  color: var(--color-text-faint);
+}
+
+.pending-arrow {
+  color: var(--color-warning-text);
+}
+
+.pending-new-time {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.pending-reschedule-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.confirm-reschedule-button,
+.decline-reschedule-button {
+  border: none;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.confirm-reschedule-button {
+  background: var(--color-primary);
+  color: white;
+}
+
+.confirm-reschedule-button:hover {
+  background: var(--color-primary-hover);
+}
+
+.decline-reschedule-button {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+
+.decline-reschedule-button:hover {
+  background: var(--color-border);
+}
+
+.confirm-reschedule-button:disabled,
+.decline-reschedule-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .all-booking-left {
@@ -298,12 +430,12 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  color: #4f5d85;
+  color: var(--color-text-secondary);
 }
 
 .booking-date {
   font-weight: 700;
-  color: #1b2a61;
+  color: var(--color-text);
 }
 
 @media (max-width: 1024px) {

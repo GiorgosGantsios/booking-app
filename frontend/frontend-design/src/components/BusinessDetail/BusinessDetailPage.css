@@ -1,0 +1,211 @@
+/* Business detail: the business itself as the page header, then the services
+   beside the booking panel on one 12-column grid. */
+
+.bk-crumbs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--muted);
+}
+
+.bk-crumbs a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.bk-crumbs a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bk-crumbs [aria-current] {
+  color: var(--text);
+}
+
+.bk-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.bk-monogram.bk-monogram-lg {
+  width: 64px;
+  height: 64px;
+  font-size: 28px;
+}
+
+.bk-detail-id {
+  min-width: 0;
+}
+
+.bk-detail-meta {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--muted);
+}
+
+.bk-detail-contact {
+  margin-left: auto;
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bk-detail-error {
+  margin-top: 16px;
+}
+
+/* Desktop: services and their facts down the left five columns, the booking
+   panel spanning both rows on the right. Narrower: services, then the panel,
+   then the facts, so the calendar stays near the top. */
+.bk-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-areas:
+    'services services services services services booking booking booking booking booking booking booking'
+    'facts facts facts facts facts booking booking booking booking booking booking booking';
+  grid-template-rows: auto 1fr;
+  column-gap: var(--gap);
+  align-items: start;
+}
+
+.bk-services {
+  grid-area: services;
+}
+
+.bk-block-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.bk-count {
+  color: var(--muted);
+}
+
+.bk-service-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bk-service {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.bk-service:hover {
+  border-color: var(--control);
+}
+
+.bk-service.is-selected {
+  border-color: var(--accent-track);
+  background: var(--accent-soft);
+}
+
+.bk-service-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.bk-service-name {
+  font-size: var(--fs-name);
+  line-height: 24px;
+  font-weight: 600;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bk-service.is-selected .bk-service-name {
+  color: var(--accent-ink);
+}
+
+.bk-service-price {
+  font-size: var(--fs-name);
+  font-weight: 600;
+}
+
+.bk-service-meta {
+  color: var(--muted);
+}
+
+.bk-service-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 24px;
+  grid-area: facts;
+  margin: 24px 0 0;
+  padding: 20px 16px;
+  border-radius: var(--radius-card);
+  background: var(--raised);
+}
+
+.bk-service-facts dt {
+  color: var(--muted);
+}
+
+.bk-service-facts dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+
+.bk-detail-grid > .bk-booking {
+  grid-area: booking;
+}
+
+@media (max-width: 960px) {
+  .bk-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'services' 'booking' 'facts';
+    grid-template-rows: auto;
+    row-gap: var(--gap);
+  }
+
+  .bk-service-facts {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 720px) {
+  .bk-detail-head {
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .bk-monogram.bk-monogram-lg {
+    width: 48px;
+    height: 48px;
+    font-size: 22px;
+  }
+
+  .bk-detail-id {
+    flex: 1 1 0;
+  }
+
+  .bk-detail-contact {
+    margin-left: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+}

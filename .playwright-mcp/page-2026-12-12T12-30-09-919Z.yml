@@ -1,0 +1,5 @@
+- generic [active]:
+  - generic:
+    - generic:
+      - paragraph [ref=f2e3]: Loading your account...
+      - button "Switch to light theme" [ref=f2e4] [cursor=pointer]

@@ -13,4 +13,6 @@ class Slot(Base):
     is_available = Column(Boolean, default=True)
 
     offering = relationship("Offering", back_populates="slots")
-    booking = relationship("Booking", back_populates="slot", passive_deletes=True)
+    booking = relationship(
+        "Booking", back_populates="slot", foreign_keys="Booking.slot_id", passive_deletes=True
+    )

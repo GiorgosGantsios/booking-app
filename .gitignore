@@ -18,3 +18,4 @@ build/
 *.pyc
 __pycache__/
 *.pyo
+backups/

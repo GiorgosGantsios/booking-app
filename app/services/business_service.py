@@ -3,13 +3,52 @@ from dependencies import get_db
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from models.business import Business
+from models.business_staff import BusinessStaff
 from schemas.business import BusinessCreate, BusinessResponse, BusinessUpdate
-from services.user_service import find_user
 from fastapi import Depends, HTTPException, status
+
+
+def user_has_business_access(db: Session, business: Business, user: User) -> bool:
+    """Owner has full access; staff (see BusinessStaff) have operational access."""
+    if business.user_id == user.id:
+        return True
+    return db.query(BusinessStaff).filter(
+        BusinessStaff.business_id == business.id,
+        BusinessStaff.user_id == user.id
+    ).first() is not None
+
+
+def require_business_access(db: Session, business: Business, user: User) -> None:
+    if not user_has_business_access(db, business, user):
+        raise HTTPException(status_code=403, detail="Not authorized for this business")
 
 
 def get_all_businesses(db: Session = Depends(get_db)):
     return db.query(Business).all()
+
+
+def get_my_businesses(db: Session, current_user: User):
+    """Businesses the user owns, plus businesses they've been added to as staff."""
+    owned = db.query(Business).filter(Business.user_id == current_user.id).all()
+
+    staffed_ids = [
+        row.business_id for row in
+        db.query(BusinessStaff.business_id).filter(BusinessStaff.user_id == current_user.id).all()
+    ]
+    staffed = db.query(Business).filter(Business.id.in_(staffed_ids)).all() if staffed_ids else []
+
+    def to_dict(business, role):
+        return {
+            "id": business.id,
+            "user_id": business.user_id,
+            "business_name": business.business_name,
+            "business_email": business.business_email,
+            "description": business.description,
+            "location": business.location,
+            "role": role,
+        }
+
+    return [to_dict(b, "owner") for b in owned] + [to_dict(b, "staff") for b in staffed]
 
 
 def read_business(db: Session = Depends(get_db), id: int=id)->BusinessResponse:
@@ -77,11 +116,7 @@ def update_business_service(
     if not found_business:
         raise HTTPException(status_code=404, detail="Business not found")
 
-    if found_business.user_id != current_user.id:
-        raise HTTPException(
-            status_code=403,
-            detail="Not authorized to update this business"
-        )
+    require_business_access(db, found_business, current_user)
     update_data = business.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(found_business, field, value)

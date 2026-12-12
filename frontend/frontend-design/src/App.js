@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import './App.css';
 import MainPage from './components/MainPage/MainPage';
 import BusinessDetail from './components/BusinessDetail/BusinessDetail';
@@ -6,105 +7,122 @@ import AccountPage from './components/AccountPage/AccountPage';
 import LoginSignup from './components/LoginSignup/LoginSignup';
 import BusinessHome from './components/BusinessHome/BusinessHome';
 import BusinessOfferings from './components/BusinessOfferings/BusinessOfferings';
+import BusinessAvailability from './components/BusinessAvailability/BusinessAvailability';
+import BusinessStaff from './components/BusinessStaff/BusinessStaff';
+import BusinessAnalytics from './components/BusinessAnalytics/BusinessAnalytics';
+import CreateBusinessForm from './components/CreateBusinessForm/CreateBusinessForm';
+import { AppProvider, useAppContext } from './context/AppContext';
+import { ThemeProvider } from './context/ThemeContext';
+import ThemeToggle from './components/ThemeToggle/ThemeToggle';
 
-function App() {
-  const [page, setPage] = useState('main');
-  const [selectedBusinessId, setSelectedBusinessId] = useState(null);
-  const [token, setToken] = useState(() => window.localStorage.getItem('bookingAppToken'));
-  const [userType, setUserType] = useState(() => window.localStorage.getItem('bookingAppUserType'));
-  const [isLoadingUser, setIsLoadingUser] = useState(false);
+// Every business-owner screen shares the same tab bar + "create business" trigger,
+// just pointed at real URLs now instead of a `page` string.
+const useBusinessNav = () => {
+  const navigate = useNavigate();
+  const { setShowCreateBusinessModal } = useAppContext();
+  return {
+    onNavigateToDashboard: () => navigate('/business-owner'),
+    onNavigateToOfferings: () => navigate('/business-owner/offerings'),
+    onNavigateToAvailability: () => navigate('/business-owner/availability'),
+    onNavigateToStaff: () => navigate('/business-owner/staff'),
+    onNavigateToAnalytics: () => navigate('/business-owner/analytics'),
+    onCreateNewBusiness: () => setShowCreateBusinessModal(true),
+  };
+};
 
+const RequireBusinessUser = ({ children }) => {
+  const { token, userType, isLoadingUser } = useAppContext();
+  if (isLoadingUser) return null;
+  if (!token) return <Navigate to="/login" replace />;
+  if (userType !== 'business') return <Navigate to="/account" replace />;
+  return children;
+};
+
+const RequireCustomer = ({ children }) => {
+  const { token, userType, isLoadingUser } = useAppContext();
+  if (isLoadingUser) return null;
+  if (!token) return <Navigate to="/login" replace />;
+  if (userType === 'business') return <Navigate to="/business-owner" replace />;
+  return children;
+};
+
+const BusinessDetailRoute = () => {
+  const { businessId } = useParams();
+  const { token } = useAppContext();
+  return <BusinessDetail businessId={Number(businessId)} token={token} />;
+};
+
+const LoginRoute = () => {
+  const navigate = useNavigate();
+  const { token, userType, setToken } = useAppContext();
+
+  // Once login resolves who the user is, land them on the right home screen.
   useEffect(() => {
-    if (token) {
-      window.localStorage.setItem('bookingAppToken', token);
-      if (userType) {
-        window.localStorage.setItem('bookingAppUserType', userType);
-      }
-    } else {
-      window.localStorage.removeItem('bookingAppToken');
-      window.localStorage.removeItem('bookingAppUserType');
-      setUserType(null);
+    if (token && userType) {
+      navigate(userType === 'business' ? '/business-owner' : '/account', { replace: true });
     }
-  }, [token, userType]);
+  }, [token, userType, navigate]);
 
-  // Fetch user type when token changes and we don't have a user type yet
-  useEffect(() => {
-    if (token && !userType && !isLoadingUser) {
-      const fetchUserType = async () => {
-        setIsLoadingUser(true);
-        try {
-          const response = await fetch('http://localhost:8000/users/me', {
-            method: 'GET',
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
+  return <LoginSignup onLoginSuccess={setToken} />;
+};
 
-          if (response.ok) {
-            const userData = await response.json();
-            const type = userData.is_customer ? 'customer' : 'business';
-            setUserType(type);
-            
-            // Auto-navigate to the appropriate page
-            if (type === 'business') {
-              setPage('businessHome');
-            } else {
-              setPage('account');
-            }
-          } else {
-            // Token is invalid, clear it
-            setToken(null);
-            setPage('main');
-          }
-        } catch (error) {
-          console.error('Error fetching user type:', error);
-          setToken(null);
-          setPage('main');
-        } finally {
-          setIsLoadingUser(false);
-        }
-      };
+const AccountPageRoute = () => {
+  const navigate = useNavigate();
+  const { token } = useAppContext();
+  return <AccountPage token={token} onBack={() => navigate('/')} />;
+};
 
-      fetchUserType();
-    }
-  }, [token, userType, isLoadingUser]);
+const BusinessHomeRoute = () => {
+  const navigate = useNavigate();
+  const nav = useBusinessNav();
+  return <BusinessHome onBack={() => navigate('/')} {...nav} />;
+};
 
-  const handleBusinessClick = (businessId) => {
-    setSelectedBusinessId(businessId);
-    setPage('business');
-  };
+const BusinessOfferingsRoute = () => {
+  const nav = useBusinessNav();
+  return <BusinessOfferings onBack={nav.onNavigateToDashboard} {...nav} />;
+};
 
-  const handleLoginSuccess = (accessToken) => {
-    setToken(accessToken);
-    // Don't set page here - the useEffect will handle it after fetching user type
-    // We'll show a loading state in the meantime
-  };
+const BusinessAvailabilityRoute = () => {
+  const nav = useBusinessNav();
+  return <BusinessAvailability onBack={nav.onNavigateToDashboard} {...nav} />;
+};
 
-  const handleLogout = () => {
-    setToken(null);
-    setUserType(null);
-    setPage('main');
-  };
+const BusinessStaffRoute = () => {
+  const nav = useBusinessNav();
+  return <BusinessStaff onBack={nav.onNavigateToDashboard} {...nav} />;
+};
 
-  const handleAccountClick = () => {
-    if (token) {
-      if (userType === 'business') {
-        setPage('businessHome');
-      } else {
-        setPage('account');
-      }
-    } else {
-      setPage('login');
-    }
-  };
+const BusinessAnalyticsRoute = () => {
+  const nav = useBusinessNav();
+  return <BusinessAnalytics onBack={nav.onNavigateToDashboard} {...nav} />;
+};
 
-  const handleLoginClick = () => {
-    setPage('login');
-  };
+const CreateBusinessModalHost = () => {
+  const { token, showCreateBusinessModal, setShowCreateBusinessModal, handleBusinessCreated } = useAppContext();
+  if (!showCreateBusinessModal) return null;
 
-  const handleNavigateToOfferings = () => {
-    setPage('businessOfferings');
-  };
+  return (
+    <div className="create-business-overlay">
+      <CreateBusinessForm
+        token={token}
+        heading="New business"
+        subheading="Add another business to manage separately."
+        submitLabel="Create business"
+        onCreated={handleBusinessCreated}
+        onCancel={() => setShowCreateBusinessModal(false)}
+      />
+    </div>
+  );
+};
+
+// The customer screens carry the theme toggle in their own top bar.
+const CUSTOMER_PATHS = [/^\/$/, /^\/business\/[^/]+$/, /^\/login$/];
+
+const AppRoutes = () => {
+  const { isLoadingUser } = useAppContext();
+  const { pathname } = useLocation();
+  const hasOwnToggle = CUSTOMER_PATHS.some((pattern) => pattern.test(pathname));
 
   return (
     <div className="App">
@@ -114,44 +132,37 @@ function App() {
           <p>Loading your account...</p>
         </div>
       )}
-      
-      {!isLoadingUser && page === 'main' && (
-        <MainPage
-          isLoggedIn={Boolean(token)}
-          onLogin={handleLoginClick}
-          onLogout={handleLogout}
-          onAccountClick={handleAccountClick}
-          onBusinessClick={handleBusinessClick}
-        />
+
+      {!isLoadingUser && (
+        <Routes>
+          <Route path="/" element={<MainPage />} />
+          <Route path="/business/:businessId" element={<BusinessDetailRoute />} />
+          <Route path="/login" element={<LoginRoute />} />
+          <Route path="/account" element={<RequireCustomer><AccountPageRoute /></RequireCustomer>} />
+          <Route path="/business-owner" element={<RequireBusinessUser><BusinessHomeRoute /></RequireBusinessUser>} />
+          <Route path="/business-owner/offerings" element={<RequireBusinessUser><BusinessOfferingsRoute /></RequireBusinessUser>} />
+          <Route path="/business-owner/availability" element={<RequireBusinessUser><BusinessAvailabilityRoute /></RequireBusinessUser>} />
+          <Route path="/business-owner/staff" element={<RequireBusinessUser><BusinessStaffRoute /></RequireBusinessUser>} />
+          <Route path="/business-owner/analytics" element={<RequireBusinessUser><BusinessAnalyticsRoute /></RequireBusinessUser>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
       )}
-      
-      {!isLoadingUser && page === 'business' && (
-        <BusinessDetail businessId={selectedBusinessId} token={token} onBack={() => setPage('main')} />
-      )}
-      
-      {!isLoadingUser && page === 'login' && (
-        <LoginSignup onLoginSuccess={handleLoginSuccess} onBack={() => setPage('main')} />
-      )}
-      
-      {!isLoadingUser && page === 'account' && token && userType === 'customer' && (
-        <AccountPage token={token} onBack={() => setPage('main')} />
-      )}
-      
-      {!isLoadingUser && page === 'businessHome' && token && userType === 'business' && (
-        <BusinessHome 
-          token={token} 
-          onBack={() => setPage('main')} 
-          onNavigateToOfferings={handleNavigateToOfferings}
-        />
-      )}
-      
-      {!isLoadingUser && page === 'businessOfferings' && token && userType === 'business' && (
-        <BusinessOfferings 
-          token={token} 
-          onBack={() => setPage('businessHome')}
-        />
-      )}
+
+      <CreateBusinessModalHost />
+      {!hasOwnToggle && <ThemeToggle />}
     </div>
+  );
+};
+
+function App() {
+  return (
+    <ThemeProvider>
+      <AppProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AppProvider>
+    </ThemeProvider>
   );
 }
 

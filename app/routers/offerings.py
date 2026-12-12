@@ -16,7 +16,7 @@ from services.offering_service import (
 
 router = APIRouter(prefix="/offerings", tags=["offerings"])
 
-@router.post("/")
+@router.post("/", response_model=OfferingResponse)
 def create_offering(
     offering: OfferingCreate,
     db: Session = Depends(get_db),

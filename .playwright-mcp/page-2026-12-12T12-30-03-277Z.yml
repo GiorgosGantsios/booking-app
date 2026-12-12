@@ -1,0 +1,68 @@
+- generic [ref=f1e6]:
+  - generic [ref=f1e59]:
+    - generic [ref=f1e60]:
+      - generic [ref=f1e61]:
+        - generic [ref=f1e62]: My Account
+        - generic [ref=f1e63]: Your bookings, calendar, and account activity in one place.
+      - button "← Back to search" [ref=f1e64] [cursor=pointer]
+    - generic [ref=f1e65]:
+      - generic [ref=f1e66]:
+        - generic [ref=f1e67]: Account details
+        - paragraph [ref=f1e68]:
+          - strong [ref=f1e69]: "Name:"
+          - text: e2euser
+        - paragraph [ref=f1e70]:
+          - strong [ref=f1e71]: "Email:"
+          - text: e2e@example.dev
+        - paragraph [ref=f1e72]:
+          - strong [ref=f1e73]: "Role:"
+          - text: Customer
+      - generic [ref=f1e74]:
+        - generic [ref=f1e75]: Upcoming bookings
+        - generic [ref=f1e76]: "0"
+        - generic [ref=f1e77]: Click any date to see bookings scheduled for that day.
+    - generic [ref=f1e79]:
+      - generic [ref=f1e80]:
+        - generic [ref=f1e81]:
+          - generic [ref=f1e82]: December 2026
+          - generic [ref=f1e83]: Select a day to view bookings
+        - generic [ref=f1e84]:
+          - button "← Prev" [ref=f1e85] [cursor=pointer]
+          - button "Next →" [ref=f1e86] [cursor=pointer]
+          - button "View all bookings" [ref=f1e87] [cursor=pointer]
+      - generic [ref=f1e88]:
+        - button "1" [ref=f1e89] [cursor=pointer]
+        - button "2" [ref=f1e91] [cursor=pointer]
+        - button "3" [ref=f1e93] [cursor=pointer]
+        - button "4" [ref=f1e95] [cursor=pointer]
+        - button "5" [ref=f1e97] [cursor=pointer]
+        - button "6" [ref=f1e99] [cursor=pointer]
+        - button "7" [ref=f1e101] [cursor=pointer]
+        - button "8" [ref=f1e103] [cursor=pointer]
+        - button "9" [ref=f1e105] [cursor=pointer]
+        - button "10" [ref=f1e107] [cursor=pointer]
+        - button "11" [ref=f1e109] [cursor=pointer]
+        - button "12" [ref=f1e111] [cursor=pointer]
+        - button "13" [ref=f1e113] [cursor=pointer]
+        - button "14" [ref=f1e115] [cursor=pointer]
+        - button "15" [ref=f1e117] [cursor=pointer]
+        - button "16" [ref=f1e119] [cursor=pointer]
+        - button "17" [ref=f1e121] [cursor=pointer]
+        - button "18" [ref=f1e123] [cursor=pointer]
+        - button "19" [ref=f1e125] [cursor=pointer]
+        - button "20" [ref=f1e127] [cursor=pointer]
+        - button "21" [ref=f1e129] [cursor=pointer]
+        - button "22" [ref=f1e131] [cursor=pointer]
+        - button "23" [ref=f1e133] [cursor=pointer]
+        - button "24" [ref=f1e135] [cursor=pointer]
+        - button "25" [ref=f1e137] [cursor=pointer]
+        - button "26" [ref=f1e139] [cursor=pointer]
+        - button "27" [ref=f1e141] [cursor=pointer]
+        - button "28" [ref=f1e143] [cursor=pointer]
+        - button "29" [ref=f1e145] [cursor=pointer]
+        - button "30" [ref=f1e147] [cursor=pointer]
+        - button "31" [ref=f1e149] [cursor=pointer]
+      - generic [ref=f1e151]:
+        - generic [ref=f1e152]: Bookings on Saturday, December 12
+        - generic [ref=f1e153]: No bookings for this day.
+  - button "Switch to light theme" [ref=f1e154] [cursor=pointer]

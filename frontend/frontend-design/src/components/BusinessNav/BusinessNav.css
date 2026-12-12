@@ -1,0 +1,32 @@
+.business-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 6px;
+  background: var(--color-surface-muted);
+  border-radius: 12px;
+  width: fit-content;
+}
+
+.business-nav-tab {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: none;
+  padding: 9px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.business-nav-tab:hover {
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.business-nav-tab.active {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  color: white;
+}

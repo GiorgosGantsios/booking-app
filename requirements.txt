@@ -1,0 +1,17 @@
+# Backend runtime dependencies, pinned to the versions the app was developed
+# against so container builds are reproducible.
+fastapi==0.115.0
+uvicorn[standard]==0.32.0
+sqlalchemy==2.0.35
+pydantic==2.9.2
+email-validator==2.3.0
+
+# Auth. bcrypt is held at 4.0.x because passlib 1.7.4 reads bcrypt.__about__,
+# which 4.1+ removed.
+passlib==1.7.4
+bcrypt==4.0.1
+python-jose[cryptography]==3.3.0
+python-multipart==0.0.22
+
+# Postgres driver, used when DATABASE_URL is postgresql+psycopg2://...
+psycopg2-binary==2.9.10

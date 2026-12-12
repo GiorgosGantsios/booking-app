@@ -1,0 +1,21 @@
+- generic [ref=f4e3]:
+  - generic [ref=f4e53]:
+    - generic [ref=f4e54]:
+      - heading "Create your first business" [level=3] [ref=f4e55]
+      - paragraph [ref=f4e56]: Set this up once, then start adding offerings customers can book.
+      - generic [ref=f4e57]:
+        - generic [ref=f4e58]:
+          - generic [ref=f4e59]: Business Name *
+          - textbox "e.g., Sunset Hair Studio" [ref=f4e60]
+        - generic [ref=f4e61]:
+          - generic [ref=f4e62]: Business Email
+          - textbox "contact@yourbusiness.com" [ref=f4e63]
+        - generic [ref=f4e64]:
+          - generic [ref=f4e65]: Description *
+          - textbox "What do you offer?" [ref=f4e66]
+        - generic [ref=f4e67]:
+          - generic [ref=f4e68]: Location *
+          - textbox "City, neighborhood, or address" [ref=f4e69]
+        - button "Create business" [ref=f4e71] [cursor=pointer]
+    - button "← Back to search" [ref=f4e73] [cursor=pointer]
+  - button "Switch to light theme" [ref=f4e74] [cursor=pointer]

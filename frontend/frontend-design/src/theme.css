@@ -1,0 +1,104 @@
+/* Design tokens. Every component reads colors through these variables so the
+   whole app (light and dark) stays one consistent blue, not a per-page mix. */
+
+:root {
+  --color-bg-grad-start: #e8f1ff;
+  --color-bg-grad-end: #f6faff;
+
+  --color-surface: #ffffff;
+  --color-surface-alt: #f4f7ff;
+  --color-surface-muted: #f8f9fa;
+  --color-input-bg: #f8faff;
+
+  --color-border: #dfe6fb;
+  --color-border-strong: #d4dcf4;
+
+  --color-primary: #2752ff;
+  --color-primary-rgb: 39, 82, 255;
+  --color-primary-hover: #163fd8;
+  --color-primary-strong: #1838c8;
+  --color-primary-soft: #4d71ff;
+  --color-primary-soft-rgb: 77, 113, 255;
+
+  --color-text: #172149;
+  --color-text-secondary: #56608c;
+  --color-text-muted: #8894b8;
+  --color-text-faint: #a0aac0;
+
+  --color-disabled-bg: #c5cce8;
+
+  --color-danger: #dc3545;
+  --color-danger-strong: #c82333;
+  --color-danger-bg: #f8d7da;
+  --color-danger-border: #f5c6cb;
+  --color-danger-text: #721c24;
+
+  --color-warning-bg: #fff8e6;
+  --color-warning-border: #ffe8a3;
+  --color-warning-text: #8a6d1d;
+
+  --color-success-bg: #d4edda;
+  --color-success-text: #155724;
+
+  --color-pending: #ff9f1d;
+
+  --shadow-card: 0 24px 60px rgba(31, 41, 91, 0.12);
+  --shadow-card-soft: 0 10px 40px rgba(23, 33, 73, 0.14);
+  --shadow-popover: 0 8px 20px rgba(31, 34, 59, 0.08);
+  --overlay-bg: rgba(23, 33, 73, 0.26);
+  --overlay-bg-strong: rgba(15, 20, 45, 0.55);
+  --overlay-loading-bg: rgba(255, 255, 255, 0.95);
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --color-bg-grad-start: #05070f;
+  --color-bg-grad-end: #0a0e1f;
+
+  --color-surface: #121936;
+  --color-surface-alt: #1a2247;
+  --color-surface-muted: #161d3d;
+  --color-input-bg: #151c3c;
+
+  --color-border: #2b3567;
+  --color-border-strong: #384280;
+
+  --color-primary: #4d7bff;
+  --color-primary-rgb: 77, 123, 255;
+  --color-primary-hover: #6f95ff;
+  --color-primary-strong: #8fb0ff;
+  --color-primary-soft: #6f95ff;
+  --color-primary-soft-rgb: 111, 149, 255;
+
+  --color-text: #e7ecff;
+  --color-text-secondary: #a6b3e0;
+  --color-text-muted: #7c89b8;
+  --color-text-faint: #5c6790;
+
+  --color-disabled-bg: #2b3567;
+
+  --color-danger: #ff6b7d;
+  --color-danger-strong: #ff8a99;
+  --color-danger-bg: #3a1620;
+  --color-danger-border: #5c2530;
+  --color-danger-text: #ffb0ba;
+
+  --color-warning-bg: #382c10;
+  --color-warning-border: #5c4a1a;
+  --color-warning-text: #ffd479;
+
+  --color-success-bg: #163a22;
+  --color-success-text: #6fdc93;
+
+  --color-pending: #ffb15c;
+
+  --shadow-card: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --shadow-card-soft: 0 10px 40px rgba(0, 0, 0, 0.5);
+  --shadow-popover: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --overlay-bg: rgba(0, 0, 0, 0.5);
+  --overlay-bg-strong: rgba(0, 0, 0, 0.65);
+  --overlay-loading-bg: rgba(5, 7, 15, 0.92);
+
+  color-scheme: dark;
+}

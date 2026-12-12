@@ -1,137 +1,219 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+
+import CustomerShell from '../CustomerShell/CustomerShell';
+import WeekStrip from '../CustomerShell/WeekStrip';
+import useBusinessDirectory from '../CustomerShell/useBusinessDirectory';
+import { formatPrice, weekdayName } from '../CustomerShell/format';
 import './MainPage.css';
 
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || 'http://localhost:8000';
+const SORTS = {
+  name: (a, b) => (a.business_name || '').localeCompare(b.business_name || ''),
+  price: (a, b) => (a.fromPrice ?? Infinity) - (b.fromPrice ?? Infinity),
+};
 
-const MainPage = ({ isLoggedIn, onLogin, onLogout, onBusinessClick, onAccountClick }) => {
-  const [businessData, setBusinessData] = useState([]);
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+// The screen's question: where can I book, and from what price?
+const MainPage = () => {
+  const navigate = useNavigate();
+  const { rows, loading, error, retry, today } = useBusinessDirectory();
   const [searchTerm, setSearchTerm] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [view, setView] = useState('all');
+  const [sort, setSort] = useState('name');
 
-  useEffect(() => {
-    const fetchBusinesses = async () => {
-      setLoading(true);
-      setError(null);
+  const searched = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return rows;
+    return rows.filter((row) =>
+      [row.business_name, row.location, row.description].some((field) =>
+        (field || '').toLowerCase().includes(term)
+      )
+    );
+  }, [rows, searchTerm]);
 
-      try {
-        const response = await fetch(`${API_BASE_URL}/business`);
-        if (!response.ok) {
-          const body = await response.json();
-          throw new Error(body.detail || 'Unable to load businesses');
-        }
-        const data = await response.json();
-        setBusinessData(data);
-      } catch (err) {
-        setError(err.message || 'Unable to load businesses');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchBusinesses();
-  }, []);
-
-  const filteredBusinesses = useMemo(
-    () =>
-      businessData.filter((business) => {
-        const lowerSearch = searchTerm.toLowerCase();
-        const name = business.business_name?.toLowerCase() || '';
-        const location = business.location?.toLowerCase() || '';
-        const description = business.description?.toLowerCase() || '';
-        return (
-          name.includes(lowerSearch) ||
-          location.includes(lowerSearch) ||
-          description.includes(lowerSearch)
-        );
-      }),
-    [searchTerm, businessData]
+  // Tab counts follow the search, so they always describe what the tab shows.
+  const openToday = useMemo(() => searched.filter((row) => row.openDays.includes(today)), [searched, today]);
+  const visible = useMemo(
+    () => [...(view === 'today' ? openToday : searched)].sort(SORTS[sort]),
+    [view, openToday, searched, sort]
   );
 
-  const handleViewOffering = (businessId) => {
-    if (onBusinessClick) {
-      onBusinessClick(businessId);
-    }
-  };
-
-  const handleAuthClick = () => {
-    if (isLoggedIn) {
-      if (window.confirm('Are you sure you want to log out?')) {
-        onLogout?.();
-      }
-    } else {
-      onLogin?.();
-    }
-  };
+  const totalOpenToday = rows.filter((row) => row.openDays.includes(today)).length;
 
   return (
-    <div className="main-page-container">
-      <div className="main-page-card">
-        <div className="page-header">
-          <div>
-            <div className="page-title">Find your next service</div>
-            <div className="page-subtitle">Browse businesses, compare offerings, and book instantly.</div>
+    <CustomerShell>
+      <div className="bk-list">
+        <div className="bk-list-head">
+          <h1 className="bk-title">Businesses</h1>
+          <p className="bk-subline">
+            {loading
+              ? 'Loading the businesses you can book…'
+              : error
+              ? 'The list could not be loaded.'
+              : `${plural(rows.length, 'business', 'businesses')}, ${totalOpenToday} taking bookings today (${weekdayName(today)}).`}
+          </p>
+        </div>
+
+        <div className="bk-tabs" role="group" aria-label="Which businesses to show">
+          {[
+            { id: 'all', label: 'All', count: searched.length },
+            { id: 'today', label: 'Taking bookings today', count: openToday.length },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              aria-pressed={view === tab.id}
+              className={`bk-tab${view === tab.id ? ' is-active' : ''}`}
+              onClick={() => setView(tab.id)}
+            >
+              {tab.label}
+              <span className="bk-tab-count num">{loading ? '' : tab.count}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="bk-toolbar">
+          <label className="bk-search">
+            <span className="bk-visually-hidden">Search businesses</span>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <circle cx="9" cy="9" r="5.5" />
+              <path d="M13 13l4 4" />
+            </svg>
+            <input
+              className="bk-input"
+              type="search"
+              placeholder="Search by name, place or description"
+              value={searchTerm}
+              onChange={(event) => setSearchTerm(event.target.value)}
+            />
+          </label>
+
+          <div className="bk-toolbar-right">
+            <span className="bk-count num">{loading ? '' : `${plural(visible.length, 'result', 'results')}`}</span>
+            <label className="bk-sort">
+              <span>Sort by</span>
+              <select className="bk-input" value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="name">Name</option>
+                <option value="price">Lowest price</option>
+              </select>
+            </label>
           </div>
-          <div className="page-header-right">
-            <div className="page-count">{businessData.length} businesses</div>
-            <button type="button" className="auth-button" onClick={handleAuthClick}>
-              {isLoggedIn ? 'Log out' : 'Login'}
+        </div>
+
+        {error ? (
+          <div className="bk-notice bk-notice-negative bk-list-error">
+            Couldn't load businesses: {error}.{' '}
+            <button type="button" className="bk-link bk-link-button" onClick={retry}>
+              Try again
             </button>
           </div>
-        </div>
-
-        <div className="search-bar-wrapper">
-          <input
-            className="search-input"
-            type="search"
-            placeholder="Search by business, category, or location"
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-          />
-        </div>
-
-        <div className="page-content">
-          <div className="business-grid">
-            {loading ? (
-              <div className="loading-message">Loading businesses...</div>
-            ) : error ? (
-              <div className="error-message">{error}</div>
-            ) : filteredBusinesses.length === 0 ? (
-              <div className="empty-message">No businesses found.</div>
-            ) : (
-              filteredBusinesses.map((business) => (
-                <article className="business-card" key={business.id}>
-                  <div className="business-card-content">
-                    <div className="business-card-top">
-                      <div className="business-name">{business.business_name}</div>
-                      <span className="business-badge">{business.business_email || 'Business'}</span>
-                    </div>
-                    <p className="business-description">{business.description}</p>
-                    <div className="business-meta">
-                      <span>{business.location}</span>
-                      <span>⭐ 4.5</span>
-                    </div>
-                  </div>
-                  <button type="button" className="business-action-button" onClick={() => handleViewOffering(business.id)}>
-                    View offering
-                  </button>
-                </article>
-              ))
+        ) : !loading && visible.length === 0 ? (
+          <div className="bk-empty">
+            {searchTerm
+              ? `No business matches “${searchTerm.trim()}”${view === 'today' ? ' among those taking bookings today' : ''}.`
+              : view === 'today'
+              ? `No business takes bookings on ${weekdayName(today)}s.`
+              : 'No businesses have signed up yet.'}
+            {(searchTerm || view === 'today') && (
+              <div>
+                <button
+                  type="button"
+                  className="bk-button bk-button-outline"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setView('all');
+                  }}
+                >
+                  Show all businesses
+                </button>
+              </div>
             )}
           </div>
-
-          <aside className="sidebar-panel">
-            <div className="sidebar-card">
-              <div className="sidebar-title">Your account</div>
-              <p className="sidebar-text">Keep your bookings, favorites, and profile all in one place. We'll add your account page next.</p>
-              <button type="button" className="account-button" onClick={onAccountClick}>
-                {isLoggedIn ? 'Go to account' : 'Login to account'}
-              </button>
-            </div>
-          </aside>
-        </div>
+        ) : (
+          <table className="bk-table">
+            <thead>
+              <tr>
+                <th scope="col">Business</th>
+                <th scope="col">Location</th>
+                <th scope="col">Booking days</th>
+                <th scope="col" className="is-num">Services</th>
+                <th scope="col" className="is-num">From</th>
+                <th scope="col">
+                  <span className="bk-visually-hidden">Open</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading
+                ? Array.from({ length: 5 }, (_, i) => (
+                    <tr key={i} className="is-loading" aria-hidden="true">
+                      <td className="bk-cell-name">
+                        <div className="bk-name-cell">
+                          <span className="bk-monogram" />
+                          <span className="bk-name-block">
+                            <span className="bk-skeleton" style={{ width: 140 }} />
+                            <span className="bk-skeleton" style={{ width: 200, marginTop: 8 }} />
+                          </span>
+                        </div>
+                      </td>
+                      <td className="bk-cell-location">
+                        <span className="bk-skeleton" style={{ width: 90 }} />
+                      </td>
+                      <td className="bk-cell-days">
+                        <span className="bk-skeleton" style={{ width: 166, height: 22 }} />
+                      </td>
+                      <td className="is-num bk-cell-services">
+                        <span className="bk-skeleton" style={{ width: 20, marginLeft: 'auto' }} />
+                      </td>
+                      <td className="is-num bk-cell-price">
+                        <span className="bk-skeleton" style={{ width: 56, marginLeft: 'auto' }} />
+                      </td>
+                      <td className="bk-cell-go" />
+                    </tr>
+                  ))
+                : visible.map((row) => (
+                    <tr key={row.id} onClick={() => navigate(`/business/${row.id}`)}>
+                      <td className="bk-cell-name">
+                        <div className="bk-name-cell">
+                        <span className="bk-monogram" aria-hidden="true">
+                          {(row.business_name || '?').trim().charAt(0)}
+                        </span>
+                        <span className="bk-name-block">
+                          <Link
+                            to={`/business/${row.id}`}
+                            className="bk-row-link"
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            {row.business_name}
+                          </Link>
+                          {row.description && row.description !== row.business_name && (
+                            <span className="bk-row-sub">{row.description}</span>
+                          )}
+                        </span>
+                        </div>
+                      </td>
+                      <td className="bk-cell-location">{row.location || '—'}</td>
+                      <td className="bk-cell-days">
+                        <WeekStrip days={row.openDays} />
+                      </td>
+                      <td className="is-num bk-cell-services num">
+                        {row.serviceCount == null ? '—' : row.serviceCount}
+                        <span className="bk-unit"> {row.serviceCount === 1 ? 'service' : 'services'}</span>
+                      </td>
+                      <td className="is-num bk-cell-price num">{formatPrice(row.fromPrice)}</td>
+                      <td className="bk-cell-go" aria-hidden="true">
+                        <svg viewBox="0 0 20 20">
+                          <path d="M8 5l5 5-5 5" />
+                        </svg>
+                      </td>
+                    </tr>
+                  ))}
+            </tbody>
+          </table>
+        )}
       </div>
-    </div>
+    </CustomerShell>
   );
 };
 

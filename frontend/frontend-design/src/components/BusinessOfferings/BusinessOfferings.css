@@ -1,6 +1,6 @@
 .business-offerings-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
   padding: 20px;
   display: flex;
   justify-content: center;
@@ -8,9 +8,9 @@
 }
 
 .business-offerings-card {
-  background: white;
+  background: var(--color-surface);
   border-radius: 16px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: var(--shadow-card-soft);
   width: 100%;
   max-width: 900px;
   padding: 30px;
@@ -23,19 +23,19 @@
   align-items: flex-start;
   margin-bottom: 30px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .offerings-title {
   font-size: 28px;
   font-weight: 700;
-  color: #333;
+  color: var(--color-text);
   margin-bottom: 5px;
 }
 
 .offerings-subtitle {
   font-size: 16px;
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 .offerings-header-actions {
@@ -61,8 +61,8 @@
 }
 
 .back-button {
-  background: #f5f5f5;
-  color: #333;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
   border: none;
   padding: 12px 24px;
   border-radius: 8px;
@@ -73,7 +73,7 @@
 }
 
 .back-button:hover {
-  background: #e0e0e0;
+  background: var(--color-border);
 }
 
 /* Form Overlay */
@@ -83,7 +83,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--overlay-bg-strong);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -91,18 +91,18 @@
 }
 
 .offering-form-card {
-  background: white;
+  background: var(--color-surface);
   border-radius: 16px;
   padding: 30px;
   width: 100%;
   max-width: 500px;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--shadow-card-soft);
 }
 
 .offering-form-card h3 {
   font-size: 22px;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text);
   margin-bottom: 20px;
 }
 
@@ -114,29 +114,31 @@
   display: block;
   font-size: 14px;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text);
   margin-bottom: 6px;
 }
 
 .form-group input {
   width: 100%;
   padding: 10px 12px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--color-border);
   border-radius: 8px;
   font-size: 14px;
+  background: var(--color-input-bg);
+  color: var(--color-text);
   transition: border-color 0.2s;
 }
 
 .form-group input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: var(--color-primary);
 }
 
 .form-group small {
   display: block;
   margin-top: 4px;
   font-size: 12px;
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 .form-row {
@@ -153,8 +155,8 @@
 }
 
 .cancel-button {
-  background: #f5f5f5;
-  color: #333;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
   border: none;
   padding: 10px 20px;
   border-radius: 8px;
@@ -165,11 +167,11 @@
 }
 
 .cancel-button:hover {
-  background: #e0e0e0;
+  background: var(--color-border);
 }
 
 .submit-button {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
   color: white;
   border: none;
   padding: 10px 24px;
@@ -182,7 +184,7 @@
 
 .submit-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.4);
 }
 
 /* Offerings List */
@@ -196,7 +198,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #f8f9fa;
+  background: var(--color-surface-muted);
   border-radius: 12px;
   padding: 20px;
   transition: box-shadow 0.2s;
@@ -213,7 +215,7 @@
 .offering-name {
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--color-text);
   margin: 0 0 8px 0;
 }
 
@@ -225,11 +227,11 @@
 
 .offering-detail {
   font-size: 14px;
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 .offering-detail strong {
-  color: #333;
+  color: var(--color-text);
 }
 
 .offering-actions {
@@ -238,7 +240,7 @@
 }
 
 .edit-button {
-  background: #667eea;
+  background: var(--color-primary);
   color: white;
   border: none;
   padding: 8px 16px;
@@ -250,11 +252,11 @@
 }
 
 .edit-button:hover {
-  background: #5a6fd6;
+  background: var(--color-primary-hover);
 }
 
 .delete-button {
-  background: #dc3545;
+  background: var(--color-danger);
   color: white;
   border: none;
   padding: 8px 16px;
@@ -266,13 +268,13 @@
 }
 
 .delete-button:hover {
-  background: #c82333;
+  background: var(--color-danger-strong);
 }
 
 .no-offerings {
   text-align: center;
   padding: 60px 20px;
-  color: #666;
+  color: var(--color-text-secondary);
 }
 
 .no-offerings p {
@@ -285,61 +287,27 @@
 }
 
 .error-message {
-  color: #dc3545;
+  color: var(--color-danger);
   font-size: 16px;
   margin-bottom: 20px;
 }
 
 .form-error {
-  background: #f8d7da;
-  color: #721c24;
+  background: var(--color-danger-bg);
+  color: var(--color-danger-text);
   padding: 12px 16px;
   border-radius: 8px;
   margin-bottom: 16px;
   font-size: 14px;
-  border: 1px solid #f5c6cb;
-}
-
-.business-selector {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 24px;
-  padding: 16px 20px;
-  background: #f8f9fa;
-  border-radius: 12px;
-}
-
-.business-selector label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #333;
-  white-space: nowrap;
-}
-
-.business-select {
-  flex: 1;
-  max-width: 300px;
-  padding: 10px 12px;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 14px;
-  background: white;
-  cursor: pointer;
-  transition: border-color 0.2s;
-}
-
-.business-select:focus {
-  outline: none;
-  border-color: #667eea;
+  border: 1px solid var(--color-danger-border);
 }
 
 .static-field {
   padding: 10px 12px;
-  background: #f5f5f5;
+  background: var(--color-surface-muted);
   border-radius: 8px;
   font-size: 14px;
-  color: #333;
+  color: var(--color-text);
 }
 
 @media (max-width: 768px) {

@@ -1,0 +1,68 @@
+- generic [ref=f2e4]:
+  - banner [ref=f2e5]:
+    - generic [ref=f2e6]:
+      - link "Booking App" [ref=f2e7] [cursor=pointer]:
+        - /url: /
+      - navigation "Main" [ref=f2e12]:
+        - link "Businesses" [ref=f2e13] [cursor=pointer]:
+          - /url: /
+      - generic [ref=f2e14]:
+        - button "Switch to dark theme" [ref=f2e15] [cursor=pointer]
+        - link "Sign in" [ref=f2e18] [cursor=pointer]:
+          - /url: /login
+  - main [ref=f2e19]:
+    - generic [ref=f2e20]:
+      - generic [ref=f2e21]:
+        - heading "Businesses" [level=1] [ref=f2e22]
+        - paragraph [ref=f2e23]: Loading the businesses you can book…
+      - group "Which businesses to show" [ref=f2e24]:
+        - button "All" [pressed] [ref=f2e25] [cursor=pointer]
+        - button "Taking bookings today" [ref=f2e26] [cursor=pointer]
+      - generic [ref=f2e27]:
+        - generic [ref=f2e28]:
+          - generic [ref=f2e29]: Search businesses
+          - searchbox "Search businesses" [ref=f2e30]
+        - generic [ref=f2e32]:
+          - generic [ref=f2e33]: Sort by
+          - combobox "Sort by" [ref=f2e34]:
+            - option "Name" [selected]
+            - option "Lowest price"
+      - table [ref=f2e35]:
+        - rowgroup [ref=f2e36]:
+          - row [ref=f2e37]:
+            - columnheader "Business" [ref=f2e38]
+            - columnheader "Booking days" [ref=f2e39]
+            - columnheader "Services" [ref=f2e40]
+            - columnheader "From" [ref=f2e41]
+            - columnheader "Open" [ref=f2e42]
+        - rowgroup [ref=f2e44]:
+          - row [aria-hidden] [ref=f2e45]:
+            - cell [ref=f2e46]
+            - cell [ref=f2e52]
+            - cell [ref=f2e54]
+            - cell [ref=f2e56]
+            - cell [ref=f2e58]
+          - row [aria-hidden] [ref=f2e59]:
+            - cell [ref=f2e60]
+            - cell [ref=f2e66]
+            - cell [ref=f2e68]
+            - cell [ref=f2e70]
+            - cell [ref=f2e72]
+          - row [aria-hidden] [ref=f2e73]:
+            - cell [ref=f2e74]
+            - cell [ref=f2e80]
+            - cell [ref=f2e82]
+            - cell [ref=f2e84]
+            - cell [ref=f2e86]
+          - row [aria-hidden] [ref=f2e87]:
+            - cell [ref=f2e88]
+            - cell [ref=f2e94]
+            - cell [ref=f2e96]
+            - cell [ref=f2e98]
+            - cell [ref=f2e100]
+          - row [aria-hidden] [ref=f2e101]:
+            - cell [ref=f2e102]
+            - cell [ref=f2e108]
+            - cell [ref=f2e110]
+            - cell [ref=f2e112]
+            - cell [ref=f2e114]

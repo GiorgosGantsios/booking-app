@@ -1,0 +1,25 @@
+- generic [ref=f1e3]:
+  - generic [ref=f1e5]:
+    - generic [ref=f1e6]:
+      - generic [ref=f1e7]:
+        - generic [ref=f1e8]: My Account
+        - generic [ref=f1e9]: Your bookings, calendar, and account activity in one place.
+      - button "← Back to search" [ref=f1e10] [cursor=pointer]
+    - generic [ref=f1e11]:
+      - generic [ref=f1e12]:
+        - generic [ref=f1e13]: Account details
+        - paragraph [ref=f1e14]:
+          - strong [ref=f1e15]: "Name:"
+          - text: Customer
+        - paragraph [ref=f1e16]:
+          - strong [ref=f1e17]: "Email:"
+          - text: Not available
+        - paragraph [ref=f1e18]:
+          - strong [ref=f1e19]: "Role:"
+          - text: Business user
+      - generic [ref=f1e20]:
+        - generic [ref=f1e21]: Upcoming bookings
+        - generic [ref=f1e22]: "0"
+        - generic [ref=f1e23]: Click any date to see bookings scheduled for that day.
+    - generic [ref=f1e24]: Loading account details…
+  - button "Switch to dark theme" [ref=f1e25] [cursor=pointer]

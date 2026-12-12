@@ -16,16 +16,35 @@ class Hash():
     def verify(hashed_password,plain_password):
         return pwd_cxt.verify(plain_password,hashed_password)
 
+import logging
+import os
+
+from core.config import PRODUCTION
+
 from jose import jwt
 from datetime import datetime, timedelta
 
-SECRET_KEY = "secret"  # keep simple for now
+# Falls back to a dev-only default so local runs still work with zero setup;
+# set a real JWT_SECRET_KEY env var before this ever runs anywhere but your machine.
+_DEV_SECRET_KEY = "secret"
+SECRET_KEY = os.environ.get("JWT_SECRET_KEY") or _DEV_SECRET_KEY
+
+if PRODUCTION and (SECRET_KEY == _DEV_SECRET_KEY or len(SECRET_KEY) < 32):
+    raise RuntimeError("Set JWT_SECRET_KEY to a random string of at least 32 characters when ENVIRONMENT=production")
 ALGORITHM = "HS256"
+ACCESS_TOKEN_MINUTES = 15  # the frontend renews it through the refresh cookie
+
+if SECRET_KEY == _DEV_SECRET_KEY:
+    logging.getLogger(__name__).warning(
+        "JWT_SECRET_KEY is unset - signing tokens with the shared dev default. "
+        "Anyone can forge a login. Set JWT_SECRET_KEY before deploying "
+        "(e.g. `python -c \'import secrets; print(secrets.token_urlsafe(48))\'`)."
+    )
 
 
 def create_access_token(data: dict):
     to_encode = data.copy()
-    expire = datetime.utcnow() + timedelta(minutes=30)
+    expire = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_MINUTES)
     to_encode.update({"exp": expire})
     encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
     return encoded_jwt
@@ -38,14 +57,10 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        if username is None:
-            raise credentials_exception
-    except jwt.JWTError:
+        user_id = int(payload["sub"])
+    except (jwt.JWTError, KeyError, ValueError):
         raise credentials_exception
-    user = db.query(User).filter(User.username == username).first()
+    user = db.get(User, user_id)
     if user is None:
         raise credentials_exception
-    # if user is None: --- IGNORE ---
-    #     raise HTTPException(status_code=404, detail="User not found") --- IGNORE ---
     return user

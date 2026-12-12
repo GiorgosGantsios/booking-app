@@ -2,14 +2,18 @@ from models.slot import Slot
 from models.offering import Offering
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
+from datetime import date, datetime, timedelta
+from sqlalchemy import or_
+
+from models.booking import Booking
+
+from services.business_service import require_business_access
 
 
-from sqlalchemy.orm import Session
-from fastapi import HTTPException
-from datetime import timedelta
-
-from models.slot import Slot
-from models.offering import Offering
+def require_no_booking(db: Session, slot_id: int):
+    # A booked slot (or one held for a pending reschedule) belongs to a customer.
+    if db.query(Booking).filter(or_(Booking.slot_id == slot_id, Booking.pending_slot_id == slot_id)).first():
+        raise HTTPException(400, "This slot has a booking; cancel or reschedule the booking instead")
 
 
 def create_slot_service(db: Session, slot, current_user):
@@ -19,8 +23,7 @@ def create_slot_service(db: Session, slot, current_user):
     if not offering:
         raise HTTPException(404, "Offering not found")
 
-    if offering.business.user_id != current_user.id:
-        raise HTTPException(403, "Not authorized")
+    require_business_access(db, offering.business, current_user)
 
     # normalize time (remove seconds)
     start_time = slot.start_time.replace(second=0, microsecond=0)
@@ -60,8 +63,10 @@ def get_slot_by_id(db: Session, id: int):
 
 
 def get_slots_by_offering(db: Session, offering_id: int):
+    # Past slots are never bookable, and listing them would grow the response forever.
     return db.query(Slot).filter(
-        Slot.offering_id == offering_id
+        Slot.offering_id == offering_id,
+        Slot.start_time >= datetime.combine(date.today(), datetime.min.time())
     ).all()
 
 
@@ -74,8 +79,8 @@ def update_slot_service(db: Session, id: int, slot_update, current_user):
 
     offering = db.get(Offering, db_slot.offering_id)
 
-    if offering.business.user_id != current_user.id:
-        raise HTTPException(403, "Not authorized")
+    require_business_access(db, offering.business, current_user)
+    require_no_booking(db, id)
 
     data = slot_update.model_dump(exclude_unset=True)
 
@@ -105,8 +110,8 @@ def delete_slot_service(db: Session, id: int, current_user):
 
     offering = db.get(Offering, db_slot.offering_id)
 
-    if offering.business.user_id != current_user.id:
-        raise HTTPException(403, "Not authorized")
+    require_business_access(db, offering.business, current_user)
+    require_no_booking(db, id)
 
     db.delete(db_slot)
     db.commit()

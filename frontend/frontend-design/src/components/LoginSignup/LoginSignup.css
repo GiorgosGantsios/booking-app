@@ -4,14 +4,14 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: #f6f7fb;
+  background: linear-gradient(180deg, var(--color-bg-grad-start) 0%, var(--color-bg-grad-end) 100%);
 }
 
 .login-card {
   width: min(100%, 420px);
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: 24px;
-  box-shadow: 0 18px 45px rgba(31, 34, 59, 0.12);
+  box-shadow: var(--shadow-card-soft);
   padding: 32px 28px;
   display: flex;
   flex-direction: column;
@@ -36,30 +36,30 @@
   cursor: pointer;
   font-size: 28px;
   font-weight: 700;
-  color: #8a8fa8;
+  color: var(--color-text-muted);
   padding: 0;
   transition: color 0.2s ease;
 }
 
 .auth-tab:hover {
-  color: #5b5ff2;
+  color: var(--color-primary);
 }
 
 .auth-tab.active {
-  color: #1f223b;
+  color: var(--color-text);
 }
 
 .text-container {
   font-size: 28px;
   font-weight: 700;
-  color: #1f223b;
+  color: var(--color-text);
 }
 
 .underline {
   width: 60px;
   height: 4px;
   border-radius: 999px;
-  background: #5b5ff2;
+  background: var(--color-primary);
 }
 
 .input-container {
@@ -72,10 +72,10 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 1px solid #dfe2ef;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 0 12px;
-  background: #fafbff;
+  background: var(--color-input-bg);
 }
 
 .input-field input {
@@ -86,7 +86,7 @@
   outline: none;
   background: transparent;
   font-size: 16px;
-  color: #2c3144;
+  color: var(--color-text);
 }
 
 .input-icon {
@@ -104,7 +104,7 @@
 .social-text {
   text-align: center;
   font-size: 14px;
-  color: #6c7394;
+  color: var(--color-text-secondary);
 }
 
 .social-buttons {
@@ -120,17 +120,17 @@
   gap: 10px;
   padding: 12px 10px;
   border-radius: 14px;
-  border: 1px solid #e4e8f7;
-  background: #fff;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
   cursor: pointer;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   font-size: 14px;
-  color: #1f223b;
+  color: var(--color-text);
 }
 
 .social-button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(31, 34, 59, 0.08);
+  box-shadow: var(--shadow-popover);
 }
 
 .social-icon {
@@ -151,14 +151,14 @@
 }
 
 .login-button {
-  background: #5b5ff2;
+  background: var(--color-primary);
   color: #ffffff;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .login-button:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(31, 34, 59, 0.12);
+  box-shadow: 0 8px 20px rgba(var(--color-primary-rgb), 0.3);
 }
 
 .login-button:disabled {
@@ -174,12 +174,12 @@
 
 .back-button {
   background: transparent;
-  color: #5b5ff2;
-  border: 1px solid #5b5ff2;
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
 }
 
 .login-error {
-  color: #d32f2f;
+  color: var(--color-danger);
   font-size: 14px;
   text-align: center;
   margin: 0;
@@ -198,7 +198,7 @@
   gap: 8px;
   cursor: pointer;
   font-size: 14px;
-  color: #333;
+  color: var(--color-text);
 }
 
 .user-type-label input[type="radio"] {

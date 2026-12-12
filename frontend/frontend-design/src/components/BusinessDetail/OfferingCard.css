@@ -1,6 +1,6 @@
 .offering-card {
-  background: #f4f7ff;
-  border: 1px solid #dfe6fb;
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border);
   border-radius: 24px;
   padding: 24px;
   display: flex;
@@ -17,7 +17,7 @@
 .offering-title {
   font-size: 20px;
   font-weight: 700;
-  color: #172149;
+  color: var(--color-text);
   margin: 0;
 }
 
@@ -34,12 +34,12 @@
 
 .detail-label {
   font-weight: 700;
-  color: #56608c;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
 .detail-value {
-  color: #1838c8;
+  color: var(--color-primary-strong);
   font-weight: 700;
   font-size: 16px;
 }
@@ -62,19 +62,19 @@
   border: none;
   font-size: 18px;
   font-weight: 700;
-  color: #2752ff;
+  color: var(--color-primary);
   cursor: pointer;
   padding: 8px 12px;
   transition: color 0.15s ease;
 }
 
 .calendar-nav-btn:hover {
-  color: #1838c8;
+  color: var(--color-primary-strong);
 }
 
 .calendar-month {
   font-weight: 700;
-  color: #172149;
+  color: var(--color-text);
   font-size: 16px;
 }
 
@@ -100,7 +100,7 @@
 .weekday {
   text-align: center;
   font-weight: 700;
-  color: #56608c;
+  color: var(--color-text-secondary);
   font-size: 11px;
   padding: 4px 0;
 }
@@ -147,37 +147,37 @@
 }
 
 .calendar-day.available {
-  background: #ffffff;
-  color: #172149;
-  border-color: #dfe6fb;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
 }
 
 .calendar-day.available:hover {
-  border-color: #2752ff;
-  box-shadow: 0 2px 8px rgba(39, 82, 255, 0.12);
+  border-color: var(--color-primary);
+  box-shadow: 0 2px 8px rgba(var(--color-primary-rgb), 0.12);
 }
 
 .calendar-day.available.selected {
-  background: #2752ff;
+  background: var(--color-primary);
   color: #ffffff;
-  border-color: #2752ff;
+  border-color: var(--color-primary);
 }
 
 .calendar-day.unavailable {
-  background: #e8ebf2;
-  color: #a0aac0;
+  background: var(--color-surface-muted);
+  color: var(--color-text-faint);
   cursor: not-allowed;
 }
 
 .calendar-loading {
   text-align: center;
   padding: 20px;
-  color: #56608c;
+  color: var(--color-text-secondary);
   font-size: 14px;
 }
 
 .selected-date-info {
-  background: #e4ebff;
+  background: var(--color-border);
   border-radius: 12px;
   padding: 12px 16px;
   text-align: center;
@@ -185,7 +185,7 @@
 
 .selected-date-info p {
   margin: 0;
-  color: #1838c8;
+  color: var(--color-primary-strong);
   font-weight: 700;
   font-size: 14px;
 }
@@ -204,7 +204,7 @@
 
 .time-slots-label {
   font-weight: 700;
-  color: #56608c;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 
@@ -223,25 +223,25 @@
 }
 
 .time-slots-list::-webkit-scrollbar-track {
-  background: #f0f4ff;
+  background: var(--color-surface-alt);
   border-radius: 999px;
 }
 
 .time-slots-list::-webkit-scrollbar-thumb {
-  background: #d4dcf4;
+  background: var(--color-border-strong);
   border-radius: 999px;
 }
 
 .time-slots-list::-webkit-scrollbar-thumb:hover {
-  background: #b8c4e8;
+  background: var(--color-text-faint);
 }
 
 .time-slot-button {
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid #dfe6fb;
-  background: #f8faff;
-  color: #172149;
+  border: 1px solid var(--color-border);
+  background: var(--color-input-bg);
+  color: var(--color-text);
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
@@ -252,20 +252,20 @@
 }
 
 .time-slot-button:hover {
-  border-color: #2752ff;
-  background: #f0f4ff;
+  border-color: var(--color-primary);
+  background: var(--color-surface-alt);
 }
 
 .time-slot-button.selected {
-  background: #2752ff;
+  background: var(--color-primary);
   color: #ffffff;
-  border-color: #2752ff;
-  box-shadow: 0 4px 12px rgba(39, 82, 255, 0.2);
+  border-color: var(--color-primary);
+  box-shadow: 0 4px 12px rgba(var(--color-primary-rgb), 0.2);
 }
 
 
 .no-slots-message {
-  color: #a0aac0;
+  color: var(--color-text-faint);
   font-size: 13px;
   text-align: center;
   padding: 12px;
@@ -276,7 +276,7 @@
   height: 48px;
   border-radius: 14px;
   border: none;
-  background: #2752ff;
+  background: var(--color-primary);
   color: #ffffff;
   font-size: 16px;
   font-weight: 700;
@@ -285,12 +285,12 @@
 }
 
 .book-button:hover:not(:disabled) {
-  background: #1838c8;
+  background: var(--color-primary-hover);
 }
 
 .book-button:disabled {
-  background: #c5cce8;
-  color: #8894b8;
+  background: var(--color-disabled-bg);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 
@@ -304,7 +304,7 @@
 .booking-notes-label {
   font-size: 13px;
   font-weight: 700;
-  color: #3b4b7b;
+  color: var(--color-text-secondary);
 }
 
 .booking-notes-input {
@@ -313,22 +313,22 @@
   resize: vertical;
   padding: 14px 16px;
   border-radius: 14px;
-  border: 1px solid #dfe6fb;
-  background: #f8faff;
-  color: #172149;
+  border: 1px solid var(--color-border);
+  background: var(--color-input-bg);
+  color: var(--color-text);
   font-size: 14px;
   outline: none;
 }
 
 .booking-notes-input:focus {
-  border-color: #2752ff;
-  box-shadow: 0 0 0 4px rgba(39, 82, 255, 0.08);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4px rgba(var(--color-primary-rgb), 0.08);
 }
 
 .booking-confirmation-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(23, 33, 73, 0.26);
+  background: var(--overlay-bg);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -337,9 +337,9 @@
 }
 
 .booking-confirmation-card {
-  background: #ffffff;
+  background: var(--color-surface);
   border-radius: 24px;
-  box-shadow: 0 32px 70px rgba(23, 33, 73, 0.14);
+  box-shadow: var(--shadow-card-soft);
   max-width: 480px;
   width: 100%;
   padding: 28px;
@@ -371,28 +371,28 @@
 }
 
 .confirm-button {
-  background: #2752ff;
+  background: var(--color-primary);
   color: #ffffff;
 }
 
 .confirm-button:hover:not(:disabled) {
-  background: #1838c8;
+  background: var(--color-primary-hover);
 }
 
 .secondary-button {
-  background: #f4f7ff;
-  color: #172149;
-  border: 1px solid #dfe6fb;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
 }
 
 .secondary-button:hover:not(:disabled) {
-  background: #e8efff;
+  background: var(--color-border);
 }
 
 .confirm-button:disabled,
 .secondary-button:disabled {
-  background: #c5cce8;
-  color: #8894b8;
+  background: var(--color-disabled-bg);
+  color: var(--color-text-muted);
   cursor: not-allowed;
 }
 

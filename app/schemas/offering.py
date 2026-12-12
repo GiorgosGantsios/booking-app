@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, field_validator, validator
+from pydantic import BaseModel, Field, field_validator
 from datetime import time
 from typing import List, Optional
 from .enums import WeekDay
@@ -6,13 +6,13 @@ from .enums import WeekDay
 class OfferingCreate(BaseModel):
     business_id: int
     name: str = Field(..., min_length=1, max_length=100)
-    price: float = Field(..., gt=0)
-    duration: int = Field(..., gt=0)
+    price: float = Field(..., gt=0, le=100000)
+    duration: int = Field(..., gt=0, le=480)  # minutes; bounds how many slots one offering can generate
 
     start_time: time
     end_time: time
 
-    available_days: List[WeekDay]
+    available_days: List[WeekDay] = Field(..., min_length=1)
 
     @field_validator("available_days")
     @classmethod
@@ -30,19 +30,13 @@ class OfferingCreate(BaseModel):
         if start_time and end_time <= start_time:
             raise ValueError("end_time must be after start_time")
         return end_time
-    
-    @validator('available_days', pre=True, always=True)
-    def validate_ids_length(cls, value):
-        if len(value) == 0:
-            raise ValueError("Available days list cannot be empty")
-        return value
 
 class OfferingUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
-    duration: Optional[int] = Field(None, gt=0)
-    price: Optional[float] = Field(None, gt=0)
+    duration: Optional[int] = Field(None, gt=0, le=480)
+    price: Optional[float] = Field(None, gt=0, le=100000)
 
-    available_days: Optional[List[WeekDay]] = None
+    available_days: Optional[List[WeekDay]] = Field(None, min_length=1)
     start_time: Optional[time] = None
     end_time: Optional[time] = None
 
@@ -68,12 +62,6 @@ class OfferingUpdate(BaseModel):
             raise ValueError("end_time must be after start_time")
 
         return end_time
-    
-    @validator('available_days', pre=True, always=True)
-    def validate_ids_length(cls, value):
-        if len(value) == 0:
-            raise ValueError("Available days list cannot be empty")
-        return value
 
 class OfferingResponse(BaseModel):
     id: int

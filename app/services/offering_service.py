@@ -3,7 +3,9 @@ from models.user import User
 from models.business import Business
 from models.offering import Offering
 from models.slot import Slot
+from models.availability_exception import AvailabilityException
 from schemas.offering import OfferingCreate, OfferingUpdate
+from services.business_service import require_business_access
 from fastapi import HTTPException
 from enum import Enum
 
@@ -37,22 +39,22 @@ def generate_slots_for_date_range(offering: Offering, db: Session, start_date: d
     available_days = [d.strip().lower() for d in offering.available_days.split(",")]
     available_weekdays = [days_map[d] for d in available_days]
 
+    excluded_dates = {
+        row.date for row in
+        db.query(AvailabilityException.date).filter(AvailabilityException.business_id == offering.business_id).all()
+    }
+
     current_date = start_date
     while current_date <= end_date:
-        if current_date.weekday() in available_weekdays:
-            # Check if slots already exist for this date
-            existing_slots = db.query(Slot).filter(
-                Slot.offering_id == offering.id,
-                Slot.start_time >= datetime.combine(current_date, datetime.min.time()),
-                Slot.start_time < datetime.combine(current_date, datetime.max.time())
-            ).all()
-            
-            # If we already have slots for this day, skip
-            if existing_slots:
-                current_date += timedelta(days=1)
-                continue
+        if current_date.weekday() in available_weekdays and current_date not in excluded_dates:
+            existing_starts = {
+                row.start_time for row in db.query(Slot.start_time).filter(
+                    Slot.offering_id == offering.id,
+                    Slot.start_time >= datetime.combine(current_date, datetime.min.time()),
+                    Slot.start_time < datetime.combine(current_date, datetime.max.time())
+                )
+            }
 
-            # Generate new slots for this day
             current_time = datetime.combine(current_date, offering.start_time)
             end_boundary = datetime.combine(current_date, offering.end_time)
 
@@ -62,14 +64,13 @@ def generate_slots_for_date_range(offering: Offering, db: Session, start_date: d
             while current_time + timedelta(minutes=offering.duration) <= end_boundary:
                 slot_end = current_time + timedelta(minutes=offering.duration)
 
-                slot = Slot(
-                    offering_id=offering.id,
-                    start_time=current_time,
-                    end_time=slot_end,
-                    is_available=True
-                )
-
-                db.add(slot)
+                if current_time not in existing_starts:
+                    db.add(Slot(
+                        offering_id=offering.id,
+                        start_time=current_time,
+                        end_time=slot_end,
+                        is_available=True
+                    ))
                 current_time = slot_end
 
         current_date += timedelta(days=1)
@@ -102,13 +103,11 @@ def refresh_slots(offering: Offering, db: Session):
 
 def create_offering_service(db: Session, offering, current_user):
 
-    business = db.query(Business).filter(
-        Business.id == offering.business_id,
-        Business.user_id == current_user.id
-    ).first()
-
+    business = db.get(Business, offering.business_id)
     if not business:
-        raise HTTPException(status_code=403, detail="Business not found or not owned by user")
+        raise HTTPException(status_code=404, detail="Business not found")
+    require_business_access(db, business, current_user)
+
     db_offering = Offering(
         business_id=business.id,
         name=offering.name,
@@ -126,7 +125,10 @@ def create_offering_service(db: Session, offering, current_user):
     # Generate slots for the next 14 days
     generate_slots(db_offering, db)
 
-    return db_offering
+    # generate_slots() commits internally, which expires db_offering's
+    # loaded attributes - serialize explicitly rather than returning the
+    # (now attribute-less) ORM object directly.
+    return serialize_offering(db_offering)
 
 def get_offerings_by_business(db: Session, business_id: int):
     offerings = db.query(Offering).filter(Offering.business_id == business_id).all()
@@ -138,9 +140,7 @@ def update_offering_service(db: Session, id: int, offering_update, current_user)
     if not db_offering:
         raise HTTPException(404, "Offering not found")
 
-    # ownership check
-    if not db_offering.business or db_offering.business.user_id != current_user.id:
-        raise HTTPException(403, "Not authorized")
+    require_business_access(db, db_offering.business, current_user)
 
     update_data = offering_update.model_dump(exclude_unset=True)
 
@@ -196,8 +196,7 @@ def delete_offering_service(db: Session, id: int, current_user):
     if not db_offering:
         raise HTTPException(404, "Offering not found")
 
-    if db_offering.business.user_id != current_user.id:
-        raise HTTPException(403, "Not authorized")
+    require_business_access(db, db_offering.business, current_user)
 
     offering = db.query(Offering).filter(Offering.id == id).first()
 

@@ -1,0 +1,21 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Local SQLite databases never belong in the image.
+*.db
+
+frontend/
+node_modules/
+scripts/
+docker-compose*.yml
+*.md
+backups/
