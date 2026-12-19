@@ -1,7 +1,7 @@
 .business-detail-container {
   min-height: 100vh;
   padding: 32px;
-  background: linear-gradient(180deg, var(--color-bg-grad-start) 0%, var(--color-bg-grad-end) 100%);
+  background: var(--color-bg-grad-start);
 }
 
 .business-detail-card {
@@ -9,7 +9,7 @@
   margin: 0 auto;
   background: var(--color-surface);
   border-radius: 30px;
-  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-border);
   padding: 32px;
   display: flex;
   flex-direction: column;

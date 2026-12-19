@@ -1,6 +1,6 @@
 .business-analytics-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-bg-grad-start);
   padding: 20px;
   display: flex;
   justify-content: center;
@@ -10,7 +10,7 @@
 .business-analytics-card {
   background: var(--color-surface);
   border-radius: 16px;
-  box-shadow: var(--shadow-card-soft);
+  border: 1px solid var(--color-border);
   width: 100%;
   max-width: 1100px;
   padding: 30px;
@@ -100,7 +100,7 @@
 }
 
 .range-preset-button.active {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-primary);
   color: white;
 }
 

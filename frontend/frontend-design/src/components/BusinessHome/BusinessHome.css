@@ -1,6 +1,6 @@
 .business-home-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-bg-grad-start);
   padding: 20px;
   display: flex;
   justify-content: center;
@@ -10,7 +10,7 @@
 .business-home-card {
   background: var(--color-surface);
   border-radius: 16px;
-  box-shadow: var(--shadow-card-soft);
+  border: 1px solid var(--color-border);
   width: 100%;
   max-width: 1200px;
   padding: 30px;
@@ -44,7 +44,7 @@
 }
 
 .view-offerings-button {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-primary);
   color: white;
   border: none;
   padding: 12px 24px;
@@ -134,7 +134,7 @@
 }
 
 .calendar-day.selected {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-primary);
   color: white;
   border-color: transparent;
 }
@@ -328,7 +328,7 @@
 }
 
 .confirm-reschedule-button {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-primary);
   color: white;
   border: none;
   padding: 8px 16px;

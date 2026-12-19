@@ -1,6 +1,6 @@
 .business-offerings-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-bg-grad-start);
   padding: 20px;
   display: flex;
   justify-content: center;
@@ -10,7 +10,7 @@
 .business-offerings-card {
   background: var(--color-surface);
   border-radius: 16px;
-  box-shadow: var(--shadow-card-soft);
+  border: 1px solid var(--color-border);
   width: 100%;
   max-width: 900px;
   padding: 30px;
@@ -44,7 +44,7 @@
 }
 
 .add-offering-button {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  background: var(--color-primary);
   color: white;
   border: none;
   padding: 12px 24px;
@@ -96,7 +96,7 @@
   padding: 30px;
   width: 100%;
   max-width: 500px;
-  box-shadow: var(--shadow-card-soft);
+  border: 1px solid var(--color-border);
 }
 
 .offering-form-card h3 {
@@ -119,6 +119,7 @@
 }
 
 .form-group input {
+  box-sizing: border-box;
   width: 100%;
   padding: 10px 12px;
   border: 2px solid var(--color-border);
@@ -171,7 +172,7 @@
 }
 
 .submit-button {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-primary);
   color: white;
   border: none;
   padding: 10px 24px;
@@ -335,4 +336,21 @@
   .form-row {
     grid-template-columns: 1fr;
   }
+}
+
+.day-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.day-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.form-group .day-option input {
+  width: auto;
 }

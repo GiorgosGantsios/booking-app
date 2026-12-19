@@ -3,6 +3,7 @@ import './BusinessOfferings.css';
 import BusinessSwitcher from '../BusinessSwitcher/BusinessSwitcher';
 import BusinessNav from '../BusinessNav/BusinessNav';
 import { useAppContext } from '../../context/AppContext';
+import { WEEKDAYS, weekdayName } from '../CustomerShell/format';
 
 const BusinessOfferings = ({ onBack, onCreateNewBusiness, ...nav }) => {
   const {
@@ -70,6 +71,14 @@ const BusinessOfferings = ({ onBack, onCreateNewBusiness, ...nav }) => {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  const toggleDay = (day) => {
+    setFormData(prev => {
+      const days = prev.available_days.split(',').filter(Boolean);
+      const next = days.includes(day) ? days.filter(d => d !== day) : [...days, day];
+      return { ...prev, available_days: WEEKDAYS.filter(d => next.includes(d)).join(',') };
+    });
+  };
+
   const resetForm = () => {
     setFormData({
       name: '',
@@ -106,7 +115,7 @@ const BusinessOfferings = ({ onBack, onCreateNewBusiness, ...nav }) => {
       business_id: activeBusinessId,
       name: formData.name,
       duration: parseInt(formData.duration),
-      price: parseFloat(formData.price),
+      price: parseInt(formData.price),
       available_days: availableDaysArray,
       start_time: `${formData.start_time}:00`,
       end_time: `${formData.end_time}:00`,
@@ -168,7 +177,7 @@ const BusinessOfferings = ({ onBack, onCreateNewBusiness, ...nav }) => {
     const updateData = {};
     if (formData.name) updateData.name = formData.name;
     if (formData.duration) updateData.duration = parseInt(formData.duration);
-    if (formData.price) updateData.price = parseFloat(formData.price);
+    if (formData.price) updateData.price = parseInt(formData.price);
     if (formData.available_days) {
       updateData.available_days = formData.available_days.split(',').map(day => day.trim().toLowerCase());
     }
@@ -337,7 +346,7 @@ const BusinessOfferings = ({ onBack, onCreateNewBusiness, ...nav }) => {
                       onChange={handleInputChange}
                       placeholder="50"
                       min="0"
-                      step="0.01"
+                      step="1"
                       required
                     />
                   </div>
@@ -345,15 +354,18 @@ const BusinessOfferings = ({ onBack, onCreateNewBusiness, ...nav }) => {
 
                 <div className="form-group">
                   <label>Available Days *</label>
-                  <input
-                    type="text"
-                    name="available_days"
-                    value={formData.available_days}
-                    onChange={handleInputChange}
-                    placeholder="mon,tue,wed,thu,fri"
-                    required
-                  />
-                  <small>Comma-separated: mon,tue,wed,thu,fri,sat,sun</small>
+                  <div className="day-picker">
+                    {WEEKDAYS.map((day) => (
+                      <label key={day} className="day-option">
+                        <input
+                          type="checkbox"
+                          checked={formData.available_days.split(',').includes(day)}
+                          onChange={() => toggleDay(day)}
+                        />
+                        {weekdayName(day).slice(0, 3)}
+                      </label>
+                    ))}
+                  </div>
                 </div>
 
                 <div className="form-row">

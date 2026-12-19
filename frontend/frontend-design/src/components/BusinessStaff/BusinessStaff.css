@@ -1,6 +1,6 @@
 .business-staff-container {
   min-height: 100vh;
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-bg-grad-start);
   padding: 20px;
   display: flex;
   justify-content: center;
@@ -10,7 +10,7 @@
 .business-staff-card {
   background: var(--color-surface);
   border-radius: 16px;
-  box-shadow: var(--shadow-card-soft);
+  border: 1px solid var(--color-border);
   width: 100%;
   max-width: 700px;
   padding: 30px;
@@ -86,7 +86,7 @@
 }
 
 .submit-button {
-  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-strong) 100%);
+  background: var(--color-primary);
   color: white;
   border: none;
   padding: 10px 24px;
