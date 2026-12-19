@@ -35,10 +35,8 @@ def create_booking_service(db, booking, current_user):
     if not slot:
         raise HTTPException(404, "Slot not found")
 
+    # The claim and the booking commit together: a failure in between must not leave the slot taken with no booking.
     _claim_slot(db, slot.id)
-    db.commit()
-
-    # if slot is available and current user is customer, create booking
     db_booking = Booking(
         slot_id=booking.slot_id,
         customer_id=current_user.id,

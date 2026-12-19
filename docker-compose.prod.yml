@@ -1,0 +1,21 @@
+# Production overrides for the Oracle VM, layered on docker-compose.yml:
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml   (set it in the VM's .env)
+# Vercel serves the frontend, so no frontend container runs here, and nothing is published to the
+# host: Cloudflare's tunnel is the only way in, so the VM needs no open inbound port.
+services:
+  frontend:
+    profiles: ["disabled"]
+
+  backend:
+    ports: !reset []
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      # The tunnel's public hostname (api.<domain> -> http://backend:8000) is set in the Cloudflare dashboard.
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?set CLOUDFLARE_TUNNEL_TOKEN in .env}
+    depends_on:
+      backend:
+        condition: service_healthy

@@ -10,8 +10,8 @@ email-validator==2.3.0
 # which 4.1+ removed.
 passlib==1.7.4
 bcrypt==4.0.1
-python-jose[cryptography]==3.3.0
-python-multipart==0.0.22
+PyJWT==2.15.1
+python-multipart==0.0.37
 
 # Postgres driver, used when DATABASE_URL is postgresql+psycopg2://...
 psycopg2-binary==2.9.10

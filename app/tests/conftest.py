@@ -14,7 +14,9 @@ if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)  # the app imports its packages top-level
 
 _DB_FILE = os.path.join(tempfile.mkdtemp(prefix="booking-tests-"), "test.db")
-os.environ["DATABASE_URL"] = "sqlite:///" + _DB_FILE
+# TEST_DATABASE_URL runs the suite on another database (CI uses Postgres). Every test drops all tables
+# there, so it must point at a throwaway database, never at real data.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or "sqlite:///" + _DB_FILE
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-not-for-production")
 
 from fastapi.testclient import TestClient  # noqa: E402

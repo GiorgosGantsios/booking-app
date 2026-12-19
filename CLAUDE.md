@@ -30,6 +30,8 @@ Full stack in containers (needs `.env` with `POSTGRES_PASSWORD` and `JWT_SECRET_
 docker compose up -d --build                # frontend :3000 (nginx), backend 127.0.0.1:8000, postgres internal
 ```
 
+On the Oracle VM `.env` sets `COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`, which drops the frontend, publishes no ports and adds the Cloudflare tunnel (`docs/vm-setup.md`).
+
 Backend tests (pytest + FastAPI `TestClient`; install `requirements-dev.txt`, which adds `pytest` and `httpx` to the runtime list; CI in `.github/workflows/ci.yml` does the same):
 
 ```bash
@@ -37,7 +39,7 @@ cd app && python -m pytest tests -q                                   # whole su
 cd app && python -m pytest tests/test_flows.py::test_booking_takes_the_slot -q   # one test
 ```
 
-`tests/conftest.py` points `DATABASE_URL` at a temporary SQLite file before importing the app, and each test gets fresh tables, so `app.db` is never touched. Fixtures build an owner, a customer, a business and an offering (every day 09:00–11:00, 30-min slots); request helpers are in `tests/helpers.py`. A known bug or open security finding goes in as an `xfail(strict=True)` test (there are none right now): when you fix it, the test passes, strict mode turns that into a failure, and you remove the marker.
+`tests/conftest.py` points `DATABASE_URL` at a temporary SQLite file before importing the app, and each test gets fresh tables, so `app.db` is never touched. Set `TEST_DATABASE_URL` (for example `postgresql+psycopg2://...`) to run the suite on another database. CI runs it on Postgres only, the database production uses, so a green build means the production result; every test drops all tables there, so point it at a throwaway database. CI also runs `pip-audit` on `requirements.txt`, so a newly published vulnerability in a pinned package turns the build red until the pin is bumped. Fixtures build an owner, a customer, a business and an offering (every day 09:00–11:00, 30-min slots); request helpers are in `tests/helpers.py`. A known bug or open security finding goes in as an `xfail(strict=True)` test (there are none right now): when you fix it, the test passes, strict mode turns that into a failure, and you remove the marker.
 
 Playwright MCP is configured in `.mcp.json` (uses the installed Chrome) for driving the running app in a browser.
 
@@ -50,7 +52,7 @@ Playwright MCP is configured in `.mcp.json` (uses the installed Chrome) for driv
 - **Database:** `db/database.py` uses `DATABASE_URL` if set, otherwise `app/app.db` (anchored to `app/`, not the cwd; the root-level `app.db` is not used). Schema changes go through Alembic (`app/alembic.ini`, `app/migrations/`): startup runs `alembic upgrade head` (`migrate_database` in `main.py`), and a test fails when the models and the migrations disagree. After editing a model run `alembic revision --autogenerate -m "..."` from `app/` and review the file; keep deploys backward compatible (add first, drop later). A database that predates Alembic needs its missing tables created with `create_all` and then one `alembic stamp head` (see the README); stamping alone would mark absent tables as present. `models/__init__.py` imports every model module so Alembic and `Base.metadata` see them; new models must be added there.
 - **Slots are generated, not entered:** an offering has `available_days`, `start_time`, `end_time` and `duration`; `services/offering_service.py` generates `Slot` rows from these, and on every startup `refresh_all_offerings_slots` regenerates them for the next 14 days. Availability exceptions (`availability_exception`) are per-business closed dates that slot generation skips. Bookings reference a slot and flip `is_available`.
 - Slot timestamps are naive local datetimes (`"2026-11-03T09:00:00"`); the frontend keys them by local date.
-- **Notifications:** `services/notification_service.py` sends email via SMTP when `SMTP_HOST` is set, otherwise logs the email.
+- **Notifications:** `services/notification_service.py` sends email via SMTP when `SMTP_HOST` is set (each notification goes out as plain text plus one shared HTML layout, `_notify`, in the customer screens' colours), otherwise logs the email. At most `EMAIL_DAILY_LIMIT` (default 400) emails go out per rolling 24 hours, counted in memory, because Gmail suspends accounts that exceed about 500; further emails are logged and skipped.
 - `scripts/migrate_sqlite_to_postgres.py` copies `app/app.db` into Postgres (see README). `scripts/backup_postgres.sh` dumps the compose database (optionally to an rclone remote) for cron; `backups/` is git-ignored because dumps hold personal data.
 
 ## Frontend architecture

@@ -1,9 +1,11 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
 from sqlalchemy.orm import relationship
 from db.database import Base
 
 class Booking(Base):
     __tablename__ = "bookings"
+    # Second line of defence behind the atomic claim in booking_service: the database itself refuses two bookings for one slot.
+    __table_args__ = (UniqueConstraint("slot_id", name="uq_bookings_slot_id"),)
 
     id = Column(Integer, primary_key=True)
     customer_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"))

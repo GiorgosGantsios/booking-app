@@ -21,7 +21,7 @@ import os
 
 from core.config import PRODUCTION
 
-from jose import jwt
+import jwt
 from datetime import datetime, timedelta
 
 # Falls back to a dev-only default so local runs still work with zero setup;
@@ -58,7 +58,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id = int(payload["sub"])
-    except (jwt.JWTError, KeyError, ValueError):
+    except (jwt.PyJWTError, KeyError, ValueError):
         raise credentials_exception
     user = db.get(User, user_id)
     if user is None:

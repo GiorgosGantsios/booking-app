@@ -16,9 +16,9 @@ Both hosts sit under one domain, so the `SameSite=Strict` refresh cookie still w
 |---|------|----------------|--------|
 | 1 | Frontend on Vercel, deployed by GitHub Actions after tests pass | domain, Vercel + GitHub setup | code done, waiting on you |
 | 2 | Database migrations (Alembic) | nothing | done, tested on SQLite and Postgres |
-| 3 | Oracle VM, compose stack, `cloudflared`, Tailscale, firewall | Oracle + Cloudflare accounts | not started |
+| 3 | Oracle VM, compose stack, `cloudflared`, Tailscale, firewall | Oracle + Cloudflare accounts | files done; runbook in `docs/vm-setup.md`, waiting on you |
 | 4 | Backend CI/CD: image to GHCR, rolling swap with Docker Rollout | secrets for Tailscale | not started |
-| 5 | Stronger CI: Postgres test run, Playwright end to end, `pip-audit`, `npm audit` | nothing | not started |
+| 5 | Stronger CI: Postgres test run, Playwright end to end, `pip-audit`, `npm audit` | nothing | Postgres run, race test and `pip-audit` done; Playwright and `npm audit` open |
 | 6 | Email (Resend), UptimeRobot, off-site backups, Cloudflare rate-limit rule and HSTS | accounts | not started |
 
 ## Step 1: Vercel (done in code)
@@ -48,19 +48,11 @@ Both hosts sit under one domain, so the `SameSite=Strict` refresh cookie still w
 
 ## Step 3: Oracle VM
 
-1. Create the VM (Ubuntu, Always Free). Add a card for sign-up, never upgrade the account. Keep it busy
-   enough that Oracle does not reclaim it as idle (UptimeRobot pings help).
-2. Install Docker and Tailscale; join the tailnet; then close every inbound rule in Oracle and `ufw`.
-   Test the Oracle web console as a back door before closing port 22.
-3. Production compose: backend, db, `cloudflared` (token from `.env`). No frontend container (Vercel serves it).
-   The backend publishes no host port; `cloudflared` reaches it over the compose network.
-4. Environment: `ENVIRONMENT=production`, `JWT_SECRET_KEY` (32+ random chars), `POSTGRES_PASSWORD`,
-   `CORS_ORIGINS=https://app.<domain>`, `FORWARDED_ALLOW_IPS` = the compose subnet (never `*`),
-   `SMTP_*` for Resend.
-5. Cloudflare: tunnel route `api.<domain>` to `http://backend:8000`; SSL "Full"; Always Use HTTPS; HSTS on;
-   one rate-limit rule on `/users/login` and `/users/register`; managed WAF rules.
-6. Check after the first start: real client IP in logs, `Secure` cookie, `/docs` is 404, login from
-   `app.<domain>` works end to end.
+Files: `docker-compose.prod.yml` (layered on `docker-compose.yml`: no frontend, nothing published, plus
+`cloudflared`) and the step-by-step runbook `docs/vm-setup.md`. Decisions: Ubuntu on an Ampere A1 VM (ARM,
+every image used is multi-arch); first start builds on the VM, GHCR images come with step 4; Tailscale for
+SSH; Oracle's inbound rules closed once Tailscale SSH works; `CORS_ORIGINS=https://app.<domain>`;
+`FORWARDED_ALLOW_IPS` keeps its default (Docker's private ranges, which include `cloudflared`), never `*`.
 
 ## Step 4: backend CI/CD with minimal downtime
 
@@ -76,9 +68,14 @@ Both hosts sit under one domain, so the `SameSite=Strict` refresh cookie still w
 
 ## Step 5: stronger CI
 
-- Backend tests also against a Postgres service container (the slot-claim race needs a real database).
-- Playwright end to end against the compose stack: sign up, log in, book, log out.
-- `pip-audit` and `npm audit`; branch protection requiring all jobs.
+- Done: the backend suite runs in CI on a Postgres service container only (`TEST_DATABASE_URL`), the database production uses; locally it still defaults to SQLite;
+  `tests/test_concurrency.py` fires 8 parallel bookings at one slot and demands exactly one winner (it fails
+  when the atomic claim is replaced by check-then-write); booking and slot claim commit together, and
+  migration `0002` adds a unique constraint on `bookings.slot_id` as a database-level backstop; `pip-audit` runs on `requirements.txt`. The audit found
+  vulnerable `python-jose` and `python-multipart` pins: `python-multipart` was bumped and `python-jose` (no fix upstream)
+  was replaced by `PyJWT`.
+- Open: Playwright end to end against the compose stack (sign up, log in, book, log out); `npm audit`; branch
+  protection requiring all jobs.
 
 ## Step 6: operations
 
