@@ -47,12 +47,6 @@
   color: var(--muted);
 }
 
-.bk-detail-contact {
-  margin-left: auto;
-  max-width: 320px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 .bk-detail-error {
   margin-top: 16px;
@@ -201,11 +195,5 @@
 
   .bk-detail-id {
     flex: 1 1 0;
-  }
-
-  .bk-detail-contact {
-    margin-left: 0;
-    max-width: 100%;
-    width: 100%;
   }
 }

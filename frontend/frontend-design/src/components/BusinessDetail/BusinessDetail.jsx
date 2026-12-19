@@ -104,15 +104,6 @@ const BusinessDetail = ({ businessId, token }) => {
                   .join(' · ')}
               </p>
             </div>
-            {business.business_email && (
-              <a
-                className="bk-button bk-button-outline bk-detail-contact"
-                href={`mailto:${business.business_email}`}
-                title={business.business_email}
-              >
-                Email the business
-              </a>
-            )}
           </header>
 
           {offerings.length === 0 ? (
